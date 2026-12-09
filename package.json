@@ -2,6 +2,7 @@
   "name": "indoornavi",
   "version": "1.0.0",
   "description": "SAD Group FIN",
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
