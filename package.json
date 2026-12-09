@@ -1,0 +1,47 @@
+{
+  "name": "indoornavi",
+  "version": "1.0.0",
+  "description": "SAD Group FIN",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abuhafaisal12-afk/IndoorNavi.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/abuhafaisal12-afk/IndoorNavi/issues"
+  },
+  "homepage": "https://github.com/abuhafaisal12-afk/IndoorNavi#readme",
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "next": "^16.5.1",
+    "ngraph.graph": "^20.1.2",
+    "ngraph.path": "^1.6.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-zoom-pan-pinch": "^4.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "prettier": "^3.10.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}
