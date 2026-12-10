@@ -33,20 +33,96 @@
 | Term | Meaning |
 |---|---|
 | FCSIT / FSKTM | Faculty of Computer Science and Information Technology |
-| Block | One of the two faculty buildings. Each has multiple floors. Blocks are connected (route generation must handle inter-block transitions). |
-| Floor | A single level of a block. Each floor has one SVG floor plan. |
-| Room code | Short identifier used in timetables and signage, e.g. `BK`, `ML`, `MS`, `MM7`. Prefixes are confusing for newcomers, which is the core problem FIN solves. |
+| Block | One of the two faculty buildings: `Blok A` or `Blok B`. The blocks are connected by a bridge between Block A's `Aras Dua` and Block B's `Aras Tiga`. |
+| Floor | One of three confirmed levels in each block: `Aras Bawah` (Ground Floor, level 0), `Aras Dua` (Second Floor, level 2), or `Aras Tiga` (Third Floor, level 3). There is no `Aras Satu`. |
+| Room code | A directory identifier such as `BK1`, `MM1`, `BT1`, or `LAB-AI`. Search must support the code and both Malay and English room names. |
 | Room type | Tutorial room, lab, discussion room, etc. (stored in `rooms.room_type`). |
 | Discussion room | Bookable room. Only discussion rooms support booking (`4.0`). |
 | Map node | A point on the walkable navigation graph (room door, corridor junction, stair, lift, entrance, QR checkpoint). |
 | Map edge | A walkable connection between two nodes with a distance (used for routing and walking-time estimates). |
-| Landmark | A recognizable feature (lift, stairs, lab, main entrance) used in human-readable directions. |
+| Landmark | A recognizable feature (lift, stairs, lab, main entrance, or inter-block bridge) used in human-readable directions. |
 | QR checkpoint | A physical QR code at a known location encoding a deep link, e.g. `/navigate?start=QR_BK_L1`, used to set the user's starting point. |
 | Occupancy | Whether a room is in use, from bookings or class timetable. |
 | FDD | Functional Decomposition Diagram (source of the 5 modules). |
 | DFD / Diagram 0 | Data Flow Diagram (source of data stores D1–D3). |
 
-> **TBD (confirm with System Analyst):** the exact meaning of each room-code prefix (`BK`, `ML`, `MS`, `MM7`) and the block/floor naming. Do **not** hard-code assumptions. Put the mapping in seed data (`supabase/seed.sql`) and in `lib/domain/room-codes.ts` once confirmed.
+### 1.4 Confirmed FCSIT Directory
+
+The following bilingual room directory and level names are confirmed from the faculty directory boards. Use these exact codes, names, block assignments, and floor labels in search and seed data. Keep the Malay and English names searchable independently.
+
+Both blocks have these levels only:
+
+| `floors.level` | Malay floor name | English description |
+|---:|---|---|
+| 0 | Aras Bawah | Ground Floor |
+| 2 | Aras Dua | Second Floor |
+| 3 | Aras Tiga | Third Floor |
+
+There is **no Aras Satu**. Do not renumber Aras Dua or Aras Tiga as consecutive levels.
+
+#### Blok A
+
+| Floor | Code | Malay name | English name | Type / note |
+|---|---|---|---|---|
+| Aras Bawah | `PEJABAT-DEKAN-A` | Pejabat Dekan | Dean's Office | Office |
+| Aras Bawah | `BK1` | Bilik Kuliah 1 | Lecture Room 1 | Lecture Room |
+| Aras Bawah | `PEJABAT-DEKAN-2` | Pejabat Dekan 2 | Dean's Office 2 | Office |
+| Aras Bawah | `THE-CUBES` | The Cubes | The Cubes | Common Area / Discussion Space |
+| Aras Dua | `BILIK-TEKNIKAL-A` | Bilik Teknikal | Technical Room | Facility |
+| Aras Dua | `MM1` | Makmal Mikro 1 (MM1) | Micro Lab 1 (MM1) | Lab |
+| Aras Dua | `LAB-COMP-TECH` | Makmal Penyelidikan Teknologi Komputer | Computer Technology Research Lab | Research Lab |
+| Aras Dua | `MM2` | Makmal Mikro 2 (MM2) | Micro Lab 2 (MM2) | Lab |
+| Aras Dua | `LAB-ADVANCED` | Makmal Lanjutan | Advanced Lab | Lab |
+| Aras Dua | `CCNA` | Makmal CCNA | CCNA Lab | Lab |
+| Aras Dua | `PEKOM` | Bilik PEKOM | PEKOM Room | Student Room |
+| Aras Dua | `PG-LOUNGE` | Ruang Pelajar Ijazah Tinggi | Postgraduate Lounge | Lounge |
+| Aras Dua | `STAFF-LOUNGE` | Ruang Staf | Staff Lounge | Lounge |
+| Aras Dua | `LINK-A-TO-B` | Laluan ke Blok B | Link to Block B | Bridge / Landmark |
+| Aras Dua | `SURAU-P` | Surau Perempuan | Female Prayer Room | Prayer Room |
+| Aras Tiga | `BK2` | Bilik Kuliah 2 | Lecture Room 2 | Lecture Room |
+| Aras Tiga | `BMF` | Bilik Mesyuarat Fakulti | Faculty Meeting Room | Meeting Room |
+| Aras Tiga | `BS1` | Bilik Seminar 1 | Seminar Room 1 | Seminar Room |
+| Aras Tiga | `BS2` | Bilik Seminar 2 | Seminar Room 2 | Seminar Room |
+| Aras Tiga | `LAB-ROBOTIK` | Makmal Robotik | Robotic Lab | Lab |
+| Aras Tiga | `SURAU-L` | Surau Lelaki | Male Prayer Room | Prayer Room; staff use only |
+
+#### Blok B
+
+| Floor | Code | Malay name | English name | Type / note |
+|---|---|---|---|---|
+| Aras Bawah | `BILIK-TEKNIKAL-B` | Bilik Teknikal | Technical Room | Facility |
+| Aras Bawah | `AI4U` | Makmal AI4U | AI4U Lab | Lab |
+| Aras Bawah | `MM3` | Makmal Mikro 3 (MM3) | Micro Lab 3 (MM3) | Lab |
+| Aras Bawah | `MM4` | Makmal Mikro 4 (MM4) | Micro Lab 4 (MM4) | Lab |
+| Aras Bawah | `DK1` | Dewan Kuliah 1 | Lecture Hall 1 | Lecture Hall |
+| Aras Bawah | `DK2` | Dewan Kuliah 2 | Lecture Hall 2 | Lecture Hall |
+| Aras Bawah | `MM6` | Makmal Mikro 6 (MM6) | Micro Lab 6 (MM6) | Lab |
+| Aras Bawah | `BT1` | Bilik Tutorial 1 | Tutorial Room 1 | Tutorial Room |
+| Aras Bawah | `BT2` | Bilik Tutorial 2 | Tutorial Room 2 | Tutorial Room |
+| Aras Bawah | `BT3` | Bilik Tutorial 3 | Tutorial Room 3 | Tutorial Room |
+| Aras Bawah | `BT4` | Bilik Tutorial 4 | Tutorial Room 4 | Tutorial Room |
+| Aras Bawah | `BT5` | Bilik Tutorial 5 | Tutorial Room 5 | Tutorial Room |
+| Aras Bawah | `BT6` | Bilik Tutorial 6 | Tutorial Room 6 | Tutorial Room |
+| Aras Dua | `LAB-CSN` | Makmal Penyelidikan Sistem Komputer & Rangkaian | Computer Systems & Network Research Lab | Research Lab |
+| Aras Dua | `LAB-VLSI` | Makmal Penyelidikan VLSI | VLSI Research Lab | Research Lab |
+| Aras Dua | `UG-LOUNGE` | Ruang Pelajar Ijazah Dasar | Undergraduate Lounge | Lounge |
+| Aras Dua | `BS3` | Bilik Seminar 3 | Seminar Room 3 | Seminar Room |
+| Aras Dua | `LAB-AI` | Makmal Penyelidikan Kepintaran Buatan | Artificial Intelligence Research Lab | Research Lab |
+| Aras Dua | `LAB-HCI` | Makmal Penyelidikan Interaksi Komputer Insani | Human Computer Interaction Research Lab | Research Lab |
+| Aras Dua | `LAB-MM` | Makmal Penyelidikan Multimedia | Multimedia Research Lab | Research Lab |
+| Aras Dua | `LAB-IS` | Makmal Penyelidikan Sistem Maklumat | Information System Research Lab | Research Lab |
+| Aras Tiga | `STROUSTRUP-1` | Makmal Stroustrup 1 | Stroustrup Lab 1 | Lab |
+| Aras Tiga | `STROUSTRUP-2` | Makmal Penyelidikan Stroustrup 2 | Stroustrup Research Lab 2 | Research Lab |
+| Aras Tiga | `LINK-B-TO-A` | Laluan ke Blok A | Link to Block A | Bridge / Landmark |
+
+The cross-block bridge connects `LINK-A-TO-B` (Blok A, Aras Dua) to `LINK-B-TO-A` (Blok B, Aras Tiga). Treat it as one physical connection in future map graph data; do not assume room coordinates or graph nodes from this directory alone.
+
+#### Directory data and schema requirements
+
+- The initial schema stores `rooms.name` as one text field. Room search must match the code, Malay name, and English name; before implementing bilingual search, add persisted Malay/English name fields through a migration or another explicitly approved searchable representation.
+- `rooms.block` and `floors.block` store the confirmed block names. The current schema has no `blocks` table; do not seed one unless a schema migration introduces it.
+- The directory provides room types and special-use notes, but not capacities, facilities, SVG identifiers, coordinates, room availability, or timetables. Leave those values unset or source them separately; do not invent them.
+- `LINK-A-TO-B` and `LINK-B-TO-A` are bridge landmarks, not a substitute for navigation graph nodes and edges. The graph connection belongs to the navigation sprint.
 
 ---
 
