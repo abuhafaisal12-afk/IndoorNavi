@@ -121,7 +121,9 @@ The cross-block bridge connects `LINK-A-TO-B` (Blok A, Aras Dua) to `LINK-B-TO-A
 
 - The initial schema stored `rooms.name` as one text field. Migration `202612100001_room_search_bilingual_names.sql` adds nullable `name_ms` and `name_en` columns while retaining `name` for compatibility. Room search matches `code`, `name_ms`, and `name_en`; seed `name` with the Malay value during the compatibility period.
 - `rooms.block` and `floors.block` store the confirmed block names. The current schema has no `blocks` table; do not seed one unless a schema migration introduces it.
-- The directory provides room types and special-use notes, but not capacities, facilities, SVG identifiers, coordinates, room availability, or timetables. Leave those values unset or source them separately; do not invent them.
+- The directory provides room types and special-use notes, but not capacities, facilities, SVG identifiers, coordinates, or timetables. Leave missing details unset or source them separately; do not invent them.
+- The Semester I 2026/2027 timetable data is sourced separately from `JADUAL WAKTU MENGIKUT BILIK SEM 1 26-27-SEPTV3.pdf`. Only schedule labels matching the confirmed directory are seeded. The PDF also includes MM7, MM8, and MS1, which are not in the confirmed directory; do not create or map room records for them without confirmation.
+- A room with no timetable entry has unknown schedule information; this does not mean the room is available. Staff rooms may legitimately have no timetable.
 - `LINK-A-TO-B` and `LINK-B-TO-A` are bridge landmarks, not a substitute for navigation graph nodes and edges. The graph connection belongs to the navigation sprint.
 
 ---
@@ -414,7 +416,7 @@ create table timetables (
   semester     text
 );
 ```
-- The Timetable System is an **external data source**. FIN has no live university API. Provide `supabase/seed.sql` mock data and an admin JSON import (`app/api/timetable/import`) so schedule-based occupancy works without credentials.
+- The Timetable System is an **external data source**. FIN has no live university API. Semester I 2026/2027 entries are seeded from the supplied room timetable PDF; future schedule data should be sourced separately and must not be inferred from missing entries.
 
 ### 6.6 RLS Summary
 | Table | Guest | User | Admin |

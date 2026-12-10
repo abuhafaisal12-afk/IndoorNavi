@@ -15,6 +15,22 @@ const searchQuerySchema = z
 const roomSelect =
   "code,name,name_ms,name_en,block,room_type,capacity,facilities,floor:floors(block,level,name)";
 
+type RoomTimetable = {
+  id: string;
+  course_code: string;
+  title: string | null;
+  day_of_week: number;
+  start_time: string;
+  end_time: string;
+  lecturer: string | null;
+  semester: string | null;
+};
+
+type RoomDetails = RoomSearchRoom & {
+  id: string;
+  timetables: RoomTimetable[];
+};
+
 export async function searchRooms(input: string, maxResults = 50) {
   const parsedQuery = searchQuerySchema.safeParse(input);
 
@@ -87,11 +103,47 @@ export async function searchRooms(input: string, maxResults = 50) {
   return { rooms, error: null };
 }
 
-export async function getRoomByCode(code: string) {
+export async function getRoomByCode(
+  code: string,
+): Promise<{ data: RoomDetails | null; error: { message: string } | null }> {
   const supabase = await createClient();
-  return supabase
+  const roomResult = await supabase
     .from("rooms")
-    .select(roomSelect)
+    .select(`${roomSelect},id`)
     .eq("code", code)
     .maybeSingle();
+
+  if (roomResult.error) {
+    return { data: null, error: roomResult.error };
+  }
+
+  if (!roomResult.data) {
+    return { data: null, error: null };
+  }
+
+  const timetableResult = await supabase
+    .from("timetables")
+    .select(
+      "id,course_code,title,day_of_week,start_time,end_time,lecturer,semester",
+    )
+    .eq("room_id", roomResult.data.id)
+    .order("day_of_week")
+    .order("start_time");
+
+  if (timetableResult.error) {
+    return { data: null, error: timetableResult.error };
+  }
+
+  const floor = Array.isArray(roomResult.data.floor)
+    ? (roomResult.data.floor[0] ?? null)
+    : roomResult.data.floor;
+
+  return {
+    data: {
+      ...roomResult.data,
+      floor,
+      timetables: timetableResult.data,
+    },
+    error: null,
+  };
 }
