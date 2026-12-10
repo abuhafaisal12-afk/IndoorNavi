@@ -9,6 +9,12 @@ SAD Group FIN
 
 The Supabase Auth project must allow email/password signup and have email confirmations disabled; this flow does not use confirmation callbacks. For local Supabase, these settings are in `supabase/config.toml`. Apply the migrations before testing registration.
 
+## Room directory
+
+The confirmed FCSIT directory is in `PROJECT_CONTEXT.md` §1.4. Apply all SQL migrations, then run `supabase/seed.sql` in the Supabase SQL Editor (or through the local Supabase seed workflow) to add the six floors and 45 directory entries. The seed is idempotent and uses the existing `block` text fields (`Blok A`, `Blok B`); no `blocks` table is required. Floor SVG paths are planned filenames until floor-plan assets are supplied.
+
+The public `/search` page searches room code and Malay/English names. Search by code, name, and room detail pages require the bilingual-name migration and seed to be applied first. Capacity, facilities, timetable, and live availability are not included in the directory data and are shown as unavailable rather than fabricated.
+
 ## Authentication rules
 
 - Signup and sign-in accept only `@siswa.um.edu.my` and `@um.edu.my` email addresses.

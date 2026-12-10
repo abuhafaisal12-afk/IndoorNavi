@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Form from "next/form";
 
 export default function HomePage() {
   return (
@@ -25,8 +26,34 @@ export default function HomePage() {
           Find your way around campus
         </h1>
         <p className="mt-4 text-base leading-7 text-slate-300">
-          Foundation setup is ready. Room search and navigation will be added in the upcoming sprints.
+          Find rooms by code or search by Malay or English name. Room details
+          are available without signing in.
         </p>
+        <Form action="/search" className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <label className="sr-only" htmlFor="home-room-search">
+            Search FCSIT rooms
+          </label>
+          <input
+            className="min-h-12 flex-1 rounded-lg border border-slate-600 bg-white px-4 text-base text-slate-950 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-300"
+            id="home-room-search"
+            maxLength={100}
+            name="q"
+            placeholder="Room code or name"
+            type="search"
+          />
+          <button
+            className="min-h-12 rounded-lg bg-sky-600 px-6 font-semibold text-white hover:bg-sky-500"
+            type="submit"
+          >
+            Search rooms
+          </button>
+        </Form>
+        <Link
+          className="mt-4 inline-block text-sm font-medium text-slate-200 underline"
+          href="/search"
+        >
+          Browse room directory
+        </Link>
       </section>
     </main>
   );

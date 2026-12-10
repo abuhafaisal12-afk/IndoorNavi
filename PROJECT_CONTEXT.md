@@ -84,7 +84,7 @@ There is **no Aras Satu**. Do not renumber Aras Dua or Aras Tiga as consecutive 
 | Aras Tiga | `BS1` | Bilik Seminar 1 | Seminar Room 1 | Seminar Room |
 | Aras Tiga | `BS2` | Bilik Seminar 2 | Seminar Room 2 | Seminar Room |
 | Aras Tiga | `LAB-ROBOTIK` | Makmal Robotik | Robotic Lab | Lab |
-| Aras Tiga | `SURAU-L` | Surau Lelaki | Male Prayer Room | Prayer Room; staff use only |
+| Aras Tiga | `SURAU-L` | Surau Lelaki | Male Prayer Room (Staff Use Only) | Prayer Room |
 
 #### Blok B
 
@@ -119,7 +119,7 @@ The cross-block bridge connects `LINK-A-TO-B` (Blok A, Aras Dua) to `LINK-B-TO-A
 
 #### Directory data and schema requirements
 
-- The initial schema stores `rooms.name` as one text field. Room search must match the code, Malay name, and English name; before implementing bilingual search, add persisted Malay/English name fields through a migration or another explicitly approved searchable representation.
+- The initial schema stored `rooms.name` as one text field. Migration `202612100001_room_search_bilingual_names.sql` adds nullable `name_ms` and `name_en` columns while retaining `name` for compatibility. Room search matches `code`, `name_ms`, and `name_en`; seed `name` with the Malay value during the compatibility period.
 - `rooms.block` and `floors.block` store the confirmed block names. The current schema has no `blocks` table; do not seed one unless a schema migration introduces it.
 - The directory provides room types and special-use notes, but not capacities, facilities, SVG identifiers, coordinates, room availability, or timetables. Leave those values unset or source them separately; do not invent them.
 - `LINK-A-TO-B` and `LINK-B-TO-A` are bridge landmarks, not a substitute for navigation graph nodes and edges. The graph connection belongs to the navigation sprint.
@@ -358,7 +358,9 @@ create table qr_checkpoints (
 create table rooms (
   id              uuid primary key default gen_random_uuid(),
   code            text unique not null,         -- e.g. 'MM7'
-  name            text,
+  name            text,                         -- legacy display name, retained for compatibility
+  name_ms         text,                         -- added by bilingual room search migration
+  name_en         text,                         -- added by bilingual room search migration
   block           text not null,
   floor_id        uuid not null references floors(id),
   room_type       text not null,                -- tutorial | lab | discussion | ...
