@@ -13,7 +13,7 @@ The Supabase Auth project must allow email/password signup and have email confir
 
 The confirmed FCSIT directory is in `PROJECT_CONTEXT.md` §1.4. Apply all SQL migrations, then run `supabase/seed.sql` in the Supabase SQL Editor (or through the local Supabase seed workflow) to add the six floors and 45 directory entries. The seed is idempotent and uses the existing `block` text fields (`Blok A`, `Blok B`); no `blocks` table is required. Floor SVG paths are planned filenames until floor-plan assets are supplied.
 
-The public `/search` page searches room code and Malay/English names. Search by code, name, and room detail pages require the bilingual-name migration and seed to be applied first. Capacity, facilities, timetable, and live availability are not included in the directory data and are shown as unavailable rather than fabricated.
+The public home and `/search` pages provide live room suggestions and full search by room code and Malay/English names. Search terms are matched independently across the code and both names, so mixed-language queries such as `Makmal Micro` can find the same room. Selecting a suggestion opens its room details. Search, suggestions, and room detail pages require the bilingual-name migration and seed to be applied first. Capacity, facilities, timetable, and live availability are not included in the directory data and are shown as unavailable rather than fabricated.
 
 ## Authentication rules
 

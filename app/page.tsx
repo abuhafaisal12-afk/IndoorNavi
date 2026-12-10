@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Form from "next/form";
+import { RoomSearchBox } from "@/components/search/RoomSearchBox";
 
 export default function HomePage() {
   return (
@@ -29,25 +29,13 @@ export default function HomePage() {
           Find rooms by code or search by Malay or English name. Room details
           are available without signing in.
         </p>
-        <Form action="/search" className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <label className="sr-only" htmlFor="home-room-search">
-            Search FCSIT rooms
-          </label>
-          <input
-            className="min-h-12 flex-1 rounded-lg border border-slate-600 bg-white px-4 text-base text-slate-950 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-300"
-            id="home-room-search"
-            maxLength={100}
-            name="q"
+        <div className="mt-8">
+          <RoomSearchBox
+            buttonLabel="Search rooms"
             placeholder="Room code or name"
-            type="search"
+            variant="dark"
           />
-          <button
-            className="min-h-12 rounded-lg bg-sky-600 px-6 font-semibold text-white hover:bg-sky-500"
-            type="submit"
-          >
-            Search rooms
-          </button>
-        </Form>
+        </div>
         <Link
           className="mt-4 inline-block text-sm font-medium text-slate-200 underline"
           href="/search"

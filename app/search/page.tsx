@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Form from "next/form";
+import { RoomSearchBox } from "@/components/search/RoomSearchBox";
 import { searchRooms } from "@/lib/rooms/search";
 
 type SearchPageProps = {
@@ -22,26 +22,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       <p className="mt-2 leading-7 text-slate-600">
         Search by room code, Malay name, or English name.
       </p>
-      <Form action="/search" className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <label className="sr-only" htmlFor="room-search">
-          Room code or name
-        </label>
-        <input
-          className="min-h-12 flex-1 rounded-lg border border-slate-300 px-4 text-base outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
-          defaultValue={query}
-          id="room-search"
-          maxLength={100}
-          name="q"
+      <div className="mt-6">
+        <RoomSearchBox
+          initialQuery={query}
           placeholder="For example: MM1, Makmal Mikro, or Micro Lab"
-          type="search"
         />
-        <button
-          className="min-h-12 rounded-lg bg-sky-700 px-6 font-semibold text-white hover:bg-sky-800"
-          type="submit"
-        >
-          Search
-        </button>
-      </Form>
+      </div>
 
       {search?.error ? (
         <p

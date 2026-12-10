@@ -6,6 +6,10 @@ import {
   signInSchema,
   signUpSchema,
 } from "../lib/auth/validation.ts";
+import {
+  intersectRoomMatches,
+  tokenizeRoomQuery,
+} from "../lib/rooms/search-terms.ts";
 
 test("accepts only exact student and staff university email domains", () => {
   assert.equal(isUniversityEmail("student@siswa.um.edu.my"), true);
@@ -51,4 +55,33 @@ test("keeps redirects local and falls back for external or malformed targets", (
   assert.equal(safeRedirectPath("//attacker.test"), "/account");
   assert.equal(safeRedirectPath("/\\attacker.test"), "/account");
   assert.equal(safeRedirectPath(undefined), "/account");
+});
+
+test("tokenizes mixed-language room search terms without losing unique terms", () => {
+  assert.deepEqual(tokenizeRoomQuery("  Makmal  Micro Makmal "), [
+    "Makmal",
+    "Micro",
+  ]);
+});
+
+test("combines room matches across Malay and English name fields", () => {
+  const microLab = {
+    code: "MM1",
+    name: "Makmal Mikro 1 (MM1)",
+    name_ms: "Makmal Mikro 1 (MM1)",
+    name_en: "Micro Lab 1 (MM1)",
+    block: "Blok A",
+    room_type: "Lab",
+    capacity: null,
+    facilities: [],
+    floor: null,
+  };
+  const otherLab = { ...microLab, code: "LAB-AI", name_en: "AI Research Lab" };
+
+  assert.deepEqual(
+    intersectRoomMatches([[microLab, otherLab], [microLab]]).map(
+      (room) => room.code,
+    ),
+    ["MM1"],
+  );
 });
