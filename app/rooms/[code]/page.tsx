@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRoomByCode } from "@/lib/rooms/search";
+import { buildWeeklyTimetableMatrix } from "@/lib/rooms/timetable-matrix";
 
 const daysOfWeek = [
   "Monday",
@@ -31,10 +32,7 @@ export default async function RoomPage({ params }: RoomPageProps) {
   const room = result.data;
   const facilities =
     room.facilities.length > 0 ? room.facilities.join(", ") : "Not provided";
-  const timetablesBySemester = new Map<
-    string,
-    typeof room.timetables
-  >();
+  const timetablesBySemester = new Map<string, typeof room.timetables>();
 
   for (const timetable of room.timetables) {
     const semester = timetable.semester ?? "Semester not specified";
@@ -90,45 +88,108 @@ export default async function RoomPage({ params }: RoomPageProps) {
             </p>
           ) : (
             [...timetablesBySemester.entries()].map(
-              ([semester, timetables]) => (
-                <div className="mt-5" key={semester}>
-                  <h3 className="text-base font-semibold text-slate-800">
-                    {semester}
-                  </h3>
-                  <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {timetables.map((timetable) => (
-                      <li
-                        className="min-w-0 rounded-lg border border-slate-200 p-4"
-                        key={timetable.id}
-                      >
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm">
-                          <span className="font-semibold text-slate-800">
-                            {daysOfWeek[timetable.day_of_week - 1] ??
-                              `Day ${timetable.day_of_week}`}
-                          </span>
-                          <span className="text-slate-600">
-                            {timetable.start_time.slice(0, 5)} -{" "}
-                            {timetable.end_time.slice(0, 5)}
-                          </span>
-                        </div>
-                        <p className="mt-2 break-words font-medium text-slate-950">
-                          {timetable.title ?? timetable.course_code}
-                        </p>
-                        {timetable.title ? (
-                          <p className="mt-1 text-sm text-slate-600">
-                            {timetable.course_code}
-                          </p>
-                        ) : null}
-                        {timetable.lecturer ? (
-                          <p className="mt-1 break-words text-sm text-slate-600">
-                            Lecturer: {timetable.lecturer}
-                          </p>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ),
+              ([semester, timetables]) => {
+                const {
+                  days: visibleDays,
+                  blocksByDay,
+                  coveredSlotsByDay,
+                } = buildWeeklyTimetableMatrix(timetables);
+
+                return (
+                  <div className="mt-5" key={semester}>
+                    <h3 className="text-base font-semibold text-slate-800">
+                      {semester}
+                    </h3>
+                    <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200">
+                      <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+                        <caption className="sr-only">
+                          {semester} weekly timetable
+                        </caption>
+                        <thead className="bg-slate-50 text-slate-600">
+                          <tr>
+                            <th
+                              className="whitespace-nowrap border border-slate-200 px-3 py-3 font-semibold"
+                              scope="col"
+                            >
+                              Time
+                            </th>
+                            {visibleDays.map((day) => (
+                              <th
+                                className="border border-slate-200 px-3 py-3 font-semibold"
+                                key={day}
+                                scope="col"
+                              >
+                                {daysOfWeek[day - 1]}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="text-slate-800">
+                          {Array.from({ length: 13 }, (_, slot) => {
+                            const startHour = slot + 8;
+                            const endHour = startHour + 1;
+                            const timeSlot = `${String(startHour).padStart(2, "0")}:00 - ${String(endHour).padStart(2, "0")}:00`;
+
+                            return (
+                              <tr className="h-16" key={slot}>
+                                <th
+                                  className="whitespace-nowrap border border-slate-200 bg-slate-50 px-3 py-2 font-medium text-slate-700"
+                                  scope="row"
+                                >
+                                  {timeSlot}
+                                </th>
+                                {visibleDays.map((day) => {
+                                  if (coveredSlotsByDay.get(day)?.has(slot)) {
+                                    return null;
+                                  }
+
+                                  const block = blocksByDay.get(day)?.get(slot);
+
+                                  if (!block) {
+                                    return (
+                                      <td
+                                        aria-label={`${daysOfWeek[day - 1]} ${timeSlot}: no scheduled class`}
+                                        className="border border-slate-200 bg-slate-50"
+                                        key={day}
+                                      />
+                                    );
+                                  }
+
+                                  return (
+                                    <td
+                                      className="border border-slate-200 bg-sky-50 px-3 py-2 align-top"
+                                      key={day}
+                                      rowSpan={block.endSlot - slot}
+                                    >
+                                      <div className="space-y-3">
+                                        {block.timetables.map((timetable) => (
+                                          <div key={timetable.id}>
+                                            <p className="break-words font-semibold text-slate-950">
+                                              {timetable.course_code}
+                                            </p>
+                                            {timetable.title ? (
+                                              <p className="mt-1 break-words text-slate-700">
+                                                {timetable.title}
+                                              </p>
+                                            ) : null}
+                                            <p className="mt-1 break-words text-slate-600">
+                                              {timetable.lecturer ?? "—"}
+                                            </p>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </td>
+                                  );
+                                })}
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              },
             )
           )}
         </section>
