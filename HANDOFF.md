@@ -26,7 +26,7 @@ The latest `sprint-1-room-details` work, including the timetable-grid improvemen
 - **Room facts:** Capacity and facilities are not supplied for the directory and should remain unavailable unless verified from a trusted source.
 - **Automated timetable refresh:** There is no live university timetable API or import workflow. The current schedule is a fixed semester seed.
 
-## Important notes and follow-ups
+## Known issues and follow-ups
 
 1. `PROJECT_CONTEXT.md` is useful for domain rules and confirmed room data, but its roadmap still describes the project as pre-Sprint 1. Update that status as future work is completed.
 2. `README.md` instructs developers to copy `.env.example`, but that file is currently missing. Add a placeholder-only template or correct the setup instructions. Never commit real environment values.
@@ -34,6 +34,7 @@ The latest `sprint-1-room-details` work, including the timetable-grid improvemen
 4. The timetable is a manually supplied semester snapshot. Verify it against the current source before relying on it; rooms absent from the source remain unknown, not available. Do not add PDF-only rooms such as MM7, MM8, or MS1 to the confirmed directory without confirmation.
 5. The bridge directory entries (`LINK-A-TO-B` and `LINK-B-TO-A`) are landmarks only; the physical connection still needs to be represented correctly in future graph data.
 6. `.env.local` is a local ignored file. Do not inspect, copy, or commit its values.
+7. The production build and end-to-end checks against a configured Supabase project have not been run; complete them before treating the app as deployment-verified.
 
 ## Local setup and commands
 
