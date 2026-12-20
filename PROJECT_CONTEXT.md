@@ -430,27 +430,28 @@ create table timetables (
 ## 7. Sprint Roadmap & Build Guardrails
 
 **Methodology:** Agile. Each sprint runs Planning → Design → Development → Testing → Review. Each sprint delivers a working increment that is demonstrated and tested.
-**Current build status:** **Pre-Sprint 1 (Setup & Foundation).**
+**Current build status (2026-12-20):** Sprint 1 is partially implemented. Authentication, public bilingual room search, room details, and a seeded Semester I timetable are implemented. Capacity, facilities, and live room availability are not provided or verified. The production build and end-to-end checks against a configured Supabase project have not been run. See [HANDOFF.md](./HANDOFF.md) for the implementation and verification snapshot.
+**Progress markers:** `[x]` implemented in code/data; `[~]` partial or not fully verified; `[ ]` not started. Implementation does not imply production verification.
 **Timeline:** Development Sprints in Weeks 11–12, then Testing & Deployment through Jan 2027.
 
-### Sprint 1: Foundation, Access, Search
-- Next.js + Supabase setup, Vercel deploy, shadcn/ui, env config.
-- **1.0** Log in / Log out, `profiles`, RLS policies, middleware.
-- **2.0** Room search (code/name) and dynamic Room Info panel (type, capacity, facilities, status, timetable).
-- Seed rooms, floors and mock timetables.
+### Sprint 1: Foundation, Access, Search — Partially implemented
+- `[~]` Next.js + Supabase foundation is in place; Vercel deployment and shadcn/ui adoption are not verified. The README references a missing `.env.example`.
+- `[x]` **1.0** Login, signup, logout, `profiles`, RLS policies, and route protection are implemented; configured-project end-to-end behavior is not verified.
+- `[~]` **2.0** Public bilingual room search, suggestions, room details, and a static timetable are implemented. Capacity, facilities, and live status are unavailable.
+- `[x]` Seed data covers the confirmed room directory and matching Semester I timetable entries from the supplied PDF; this is a fixed snapshot, not live timetable data.
 
-### Sprint 2: Navigation
-- **3.0** Interactive 2D SVG map (2 blocks, all floors) with `react-zoom-pan-pinch`.
-- `ngraph.path` routing, landmark step-by-step directions, estimated walking time.
-- QR deep links (`/navigate?start=`) + optional `html5-qrcode` scanner.
-- Timetable → room links (`3.5`).
+### Sprint 2: Navigation — Not started
+- `[ ]` **3.0** Interactive 2D SVG map (2 blocks, all floors) with `react-zoom-pan-pinch`.
+- `[ ]` `ngraph.path` routing, landmark step-by-step directions, and estimated walking time.
+- `[ ]` QR deep links (`/navigate?start=`) and optional `html5-qrcode` scanner.
+- `[ ]` Timetable → room links (`3.5`).
 
-### Sprint 3: Booking & Admin
-- **4.0** Availability by time slot, make/cancel booking, history, Supabase Realtime.
-- **5.0** Room CRUD, floor layout/graph/QR management, room blocking and booking override, utilization report.
+### Sprint 3: Booking & Admin — Not started
+- `[ ]` **4.0** Availability by time slot, make/cancel booking, history, and Supabase Realtime. The database schema exists; the user-facing workflows do not.
+- `[ ]` **5.0** Room CRUD, floor layout/graph/QR management, room blocking and booking override, and utilization report.
 
 ### Build Guardrails (agents must follow)
-1. **Respect sprint boundaries.** Only implement features in the current sprint. Do not scaffold or build later-sprint features unless explicitly instructed. Pre-Sprint 1 work is limited to setup, tooling, schema migrations and seed data.
+1. **Respect sprint boundaries.** Use the progress status above to determine the active sprint. Do not scaffold or build later-sprint features unless explicitly instructed. Update this status after each sprint review.
 2. Use the canonical module numbering (`1.0`–`5.0`, `x.y`) in folder names, commit messages and PR titles where practical.
 3. Do not add features outside the FDD (e.g., payments, push notifications, 3D maps, accessibility-specific routing) without approval.
 4. Do not rename DFD data stores (`D1 Room`, `D2 Floor map`, `D3 Booking`) or modules.
