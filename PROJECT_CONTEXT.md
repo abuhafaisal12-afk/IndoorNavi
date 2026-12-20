@@ -430,7 +430,7 @@ create table timetables (
 ## 7. Sprint Roadmap & Build Guardrails
 
 **Methodology:** Agile. Each sprint runs Planning → Design → Development → Testing → Review. Each sprint delivers a working increment that is demonstrated and tested.
-**Current build status:** **Pre-Sprint 1 (Setup & Foundation).**
+**Current build status:** **Sprint 1 implemented; verification pending.** Authentication, public bilingual room search, room details, and the confirmed directory with a semester timetable snapshot are implemented. Local validation and a Supabase smoke test must pass before closing Sprint 1. Maps/navigation and booking/admin flows remain future work; see `HANDOFF.md` for the current verification record.
 **Timeline:** Development Sprints in Weeks 11–12, then Testing & Deployment through Jan 2027.
 
 ### Sprint 1: Foundation, Access, Search

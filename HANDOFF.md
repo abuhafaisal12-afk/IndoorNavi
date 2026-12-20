@@ -1,6 +1,6 @@
 # IndoorNavi handoff
 
-Updated: 2026-12-20
+Updated: 2026-12-21
 
 ## Current state
 
@@ -28,8 +28,8 @@ The latest `sprint-1-room-details` work, including the timetable-grid improvemen
 
 ## Important notes and follow-ups
 
-1. `PROJECT_CONTEXT.md` is useful for domain rules and confirmed room data, but its roadmap still describes the project as pre-Sprint 1. Update that status as future work is completed.
-2. `README.md` instructs developers to copy `.env.example`, but that file is currently missing. Add a placeholder-only template or correct the setup instructions. Never commit real environment values.
+1. `PROJECT_CONTEXT.md` now records Sprint 1 as implemented with verification pending. Close the sprint only after the remaining validation passes.
+2. A placeholder-only `.env.example` is now supplied, and `.gitignore` preserves its exception while ignoring local environment files. The README uses `npm ci` for locked dependency installation and includes a Sprint 1 smoke-test procedure. Never commit real environment values.
 3. Before exposing booking cancellation, review the booking update policy in the initial schema migration: the current own-row update policy does not constrain updates to a cancellation-only transition. Enforce the intended transition in the database or a trusted server-side operation.
 4. The timetable is a manually supplied semester snapshot. Verify it against the current source before relying on it; rooms absent from the source remain unknown, not available. Do not add PDF-only rooms such as MM7, MM8, or MS1 to the confirmed directory without confirmation.
 5. The bridge directory entries (`LINK-A-TO-B` and `LINK-B-TO-A`) are landmarks only; the physical connection still needs to be represented correctly in future graph data.
@@ -54,6 +54,8 @@ Use the `.cmd` shim in Windows PowerShell if execution policy prevents running `
 
 ## Verification snapshot
 
+On 2026-12-21, setup/documentation changes were reviewed with `git diff --check` and environment-file ignore checks. Runtime validation is blocked: Node.js and npm are not on PATH or in the standard Windows installation locations, and `node_modules` is absent. `npm.cmd ci` could not start because the command was not found. Tests, type-check, lint, production build, clean database setup, PDF comparison, and browser/Supabase smoke tests have not been rerun. No `.env.local` values were inspected.
+
 On `sprint-1-room-details` immediately before merging into `main`:
 
 - `npm.cmd test` — passed, 9 tests.
@@ -63,7 +65,7 @@ On `sprint-1-room-details` immediately before merging into `main`:
 
 ## Suggested next steps
 
-1. Resolve the `.env.example`/README setup mismatch and verify a clean local setup with migrations and seed data.
+1. Make Node.js and npm available, run `npm.cmd ci`, and rerun tests, type-check, lint, and production build. Verify a clean development database setup with migrations and seed data.
 2. Smoke-test signup, sign-in, public search, and room details against Supabase; confirm seeded timetable entries against the source PDF.
 3. Obtain and validate floor-plan assets and coordinates before implementing map and navigation features.
 4. Before implementing bookings, tighten and test database authorization and cancellation transitions, then build availability, booking, and history flows.
