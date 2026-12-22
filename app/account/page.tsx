@@ -15,7 +15,19 @@ export default async function AccountPage() {
         <p className="mt-3 text-slate-700">
           Signed in as <span className="font-medium">{claims.email}</span>
         </p>
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800"
+            href="/bookings"
+          >
+            Book a room
+          </Link>
+          <Link
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+            href="/bookings/history"
+          >
+            Booking history
+          </Link>
           <SignOutButton />
         </div>
       </section>

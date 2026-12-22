@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RoomAvailabilityPanel } from "@/components/booking/RoomAvailabilityPanel";
+import { getRoomAvailability } from "@/lib/booking/queries";
+import { getMinBookingDate } from "@/lib/booking/validation";
 import { getRoomByCode } from "@/lib/rooms/search";
 import { buildWeeklyTimetableMatrix } from "@/lib/rooms/timetable-matrix";
+import { createClient } from "@/lib/supabase/server";
 
 const daysOfWeek = [
   "Monday",
@@ -30,6 +34,14 @@ export default async function RoomPage({ params }: RoomPageProps) {
   }
 
   const room = result.data;
+  const minDate = getMinBookingDate();
+  const supabase = await createClient();
+  const [availabilityResult, claimsResult] = await Promise.all([
+    getRoomAvailability(room.code, minDate),
+    supabase.auth.getClaims(),
+  ]);
+  const isSignedIn =
+    !claimsResult.error && typeof claimsResult.data?.claims?.sub === "string";
   const facilities =
     room.facilities.length > 0 ? room.facilities.join(", ") : "Not provided";
   const timetablesBySemester = new Map<string, typeof room.timetables>();
@@ -193,6 +205,19 @@ export default async function RoomPage({ params }: RoomPageProps) {
             )
           )}
         </section>
+
+        <RoomAvailabilityPanel
+          blockReason={room.block_reason}
+          initialBookings={availabilityResult.data?.bookings ?? []}
+          initialDate={minDate}
+          initialTimetables={availabilityResult.data?.timetables ?? []}
+          isBookable={room.is_bookable}
+          isBlocked={room.is_blocked}
+          isSignedIn={isSignedIn}
+          minDate={minDate}
+          roomCode={room.code}
+          roomId={room.id}
+        />
       </article>
     </main>
   );

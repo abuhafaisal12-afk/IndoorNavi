@@ -28,6 +28,9 @@ type RoomTimetable = {
 
 type RoomDetails = RoomSearchRoom & {
   id: string;
+  is_bookable: boolean;
+  is_blocked: boolean;
+  block_reason: string | null;
   timetables: RoomTimetable[];
 };
 
@@ -109,7 +112,7 @@ export async function getRoomByCode(
   const supabase = await createClient();
   const roomResult = await supabase
     .from("rooms")
-    .select(`${roomSelect},id`)
+    .select(`${roomSelect},id,is_bookable,is_blocked,block_reason`)
     .eq("code", code)
     .maybeSingle();
 

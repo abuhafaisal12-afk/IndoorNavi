@@ -430,25 +430,25 @@ create table timetables (
 ## 7. Sprint Roadmap & Build Guardrails
 
 **Methodology:** Agile. Each sprint runs Planning → Design → Development → Testing → Review. Each sprint delivers a working increment that is demonstrated and tested.
-**Current build status (2026-12-21):** Sprint 1 is partially implemented. Authentication, public bilingual room search, room details, and a seeded Semester I timetable are implemented. Capacity, facilities, and live room availability are not provided or verified. The production build and end-to-end checks against a configured Supabase project have not been run. See [HANDOFF.md](./HANDOFF.md) for the implementation and verification snapshot.
+**Current build status (2026-12-21):** Sprint 1 is implemented and verified on `main`. Authentication, public bilingual room search, room details, and a seeded Semester I timetable are working; `test`, `typecheck`, `lint`, and `build` passed, and clean database setup, PDF comparison, and the Sprint 1 browser/Supabase smoke tests were confirmed passing. Capacity, facilities, and live room availability are intentionally unavailable until verified from a trusted source; Vercel deployment and shadcn/ui adoption are not yet verified. See [HANDOFF.md](./HANDOFF.md) for the implementation and verification snapshot.
 **Progress markers:** `[x]` implemented in code/data; `[~]` partial or not fully verified; `[ ]` not started. Implementation does not imply production verification.
 **Timeline:** Development Sprints in Weeks 11–12, then Testing & Deployment through Jan 2027.
 
-### Sprint 1: Foundation, Access, Search — Partially implemented
-- `[~]` Next.js + Supabase foundation is in place; Vercel deployment and shadcn/ui adoption are not verified. A placeholder-only `.env.example` is supplied and setup instructions are updated; clean setup and runtime verification remain pending.
-- `[x]` **1.0** Login, signup, logout, `profiles`, RLS policies, and route protection are implemented; configured-project end-to-end behavior is not verified.
-- `[~]` **2.0** Public bilingual room search, suggestions, room details, and a static timetable are implemented. Capacity, facilities, and live status are unavailable.
+### Sprint 1: Foundation, Access, Search — Implemented & verified
+- `[~]` Next.js + Supabase foundation is in place and verified locally (`test`, `typecheck`, `lint`, `build`, clean DB setup); Vercel deployment and shadcn/ui adoption are not yet verified. A placeholder-only `.env.example` is supplied and setup instructions are up to date.
+- `[x]` **1.0** Login, signup, logout, `profiles`, RLS policies, and route protection are implemented and smoke-tested against Supabase.
+- `[x]` **2.0** Public bilingual room search, suggestions, room details, and a static timetable are implemented and smoke-tested. Capacity, facilities, and live status remain intentionally unavailable until verified.
 - `[x]` Seed data covers the confirmed room directory and matching Semester I timetable entries from the supplied PDF; this is a fixed snapshot, not live timetable data.
 
-### Sprint 2: Navigation — Not started
+### Sprint 2: Navigation — Deferred (awaiting floor-plan assets)
 - `[ ]` **3.0** Interactive 2D SVG map (2 blocks, all floors) with `react-zoom-pan-pinch`.
 - `[ ]` `ngraph.path` routing, landmark step-by-step directions, and estimated walking time.
 - `[ ]` QR deep links (`/navigate?start=`) and optional `html5-qrcode` scanner.
 - `[ ]` Timetable → room links (`3.5`).
 
-### Sprint 3: Booking & Admin — Not started
-- `[ ]` **4.0** Availability by time slot, make/cancel booking, history, and Supabase Realtime. The database schema exists; the user-facing workflows do not.
-- `[ ]` **5.0** Room CRUD, floor layout/graph/QR management, room blocking and booking override, and utilization report.
+### Sprint 3: Booking & Admin — In progress (ahead of Sprint 2)
+- `[~]` **4.0** Availability by time slot (guest read-only on `/rooms/[code]` and `/api/bookings/availability`), make/cancel booking (`/bookings`), booking history (`/bookings/history`), Realtime refresh, and cancellation-only RLS + DB rules (`202612210001_bookings_rules_and_rls.sql`) are implemented on `sprint-3-bookings`; live Supabase smoke testing after applying the new migration is pending. Current rules: all rooms bookable for now, 08:00–22:00 operating hours, no slot length limit, at least 1-day lead time (`Asia/Kuala_Lumpur`), same rules for students and lecturers.
+- `[ ]` **5.0** Room CRUD, floor layout/graph/QR management, room blocking and booking override, and utilization report. (`5.2` floor/graph/QR management remains deferred until floor-plan assets arrive.)
 
 ### Build Guardrails (agents must follow)
 1. **Respect sprint boundaries.** Use the progress status above to determine the active sprint. Do not scaffold or build later-sprint features unless explicitly instructed. Update this status after each sprint review.
