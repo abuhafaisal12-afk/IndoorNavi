@@ -26,6 +26,7 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "html5-qrcode": "^2.3.9",
     "next": "^16.5.1",
     "ngraph.graph": "^20.1.2",
     "ngraph.path": "^1.6.1",

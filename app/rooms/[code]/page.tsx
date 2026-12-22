@@ -62,12 +62,22 @@ export default async function RoomPage({ params }: RoomPageProps) {
         Back to room search
       </Link>
       <article className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-widest text-sky-700">
-          {room.block} · {room.floor?.name ?? "Floor unavailable"}
-        </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">
-          {room.code}
-        </h1>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-widest text-sky-700">
+              {room.block} · {room.floor?.name ?? "Floor unavailable"}
+            </p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">
+              {room.code}
+            </h1>
+          </div>
+          <Link
+            className="min-h-11 inline-flex items-center justify-center rounded-lg bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800"
+            href={`/navigate?dest=${encodeURIComponent(room.code)}`}
+          >
+            Navigate here
+          </Link>
+        </div>
         <p className="mt-3 text-lg text-slate-800">
           {room.name_ms ?? room.name ?? "Name unavailable"}
         </p>

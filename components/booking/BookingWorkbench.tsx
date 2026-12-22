@@ -200,6 +200,12 @@ export function BookingWorkbench({
             <div className="mt-3 flex flex-wrap gap-3">
               <Link
                 className="font-semibold text-emerald-900 underline"
+                href={`/navigate?dest=${encodeURIComponent(state.booking.roomCode)}`}
+              >
+                Navigate to room
+              </Link>
+              <Link
+                className="font-semibold text-emerald-900 underline"
                 href="/bookings/history"
               >
                 View booking history

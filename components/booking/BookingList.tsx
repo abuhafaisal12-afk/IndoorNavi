@@ -142,6 +142,16 @@ function BookingCard({
               Purpose: {booking.purpose}
             </p>
           ) : null}
+          {booking.room && booking.status === "confirmed" ? (
+            <div className="mt-2.5">
+              <Link
+                className="text-sm font-semibold text-sky-800 underline"
+                href={`/navigate?dest=${encodeURIComponent(booking.room.code)}`}
+              >
+                Navigate to room
+              </Link>
+            </div>
+          ) : null}
         </div>
         {canCancel ? <CancelBookingControl bookingId={booking.id} /> : null}
       </div>

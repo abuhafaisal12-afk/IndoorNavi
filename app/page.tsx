@@ -36,12 +36,14 @@ export default function HomePage() {
             variant="dark"
           />
         </div>
-        <Link
-          className="mt-4 inline-block text-sm font-medium text-slate-200 underline"
-          href="/search"
-        >
-          Browse room directory
-        </Link>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-5 text-sm font-medium text-slate-200">
+          <Link className="underline" href="/search">
+            Browse room directory
+          </Link>
+          <Link className="underline" href="/navigate">
+            Navigate campus
+          </Link>
+        </div>
       </section>
     </main>
   );
