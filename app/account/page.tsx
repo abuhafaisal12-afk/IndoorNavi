@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { SignOutButton } from "@/components/auth/SignOutButton";
-import { requireUser } from "@/lib/auth/session";
+import { isCurrentUserAdmin, requireUser } from "@/lib/auth/session";
 
 export default async function AccountPage() {
   const claims = await requireUser();
+  const isAdmin = await isCurrentUserAdmin();
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col px-5 py-10">
@@ -28,6 +29,14 @@ export default async function AccountPage() {
           >
             Booking history
           </Link>
+          {isAdmin ? (
+            <Link
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-sky-300 bg-sky-50 px-4 text-sm font-semibold text-sky-900 hover:bg-sky-100"
+              href="/admin"
+            >
+              Admin panel
+            </Link>
+          ) : null}
           <SignOutButton />
         </div>
       </section>
