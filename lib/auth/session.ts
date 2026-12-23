@@ -66,3 +66,46 @@ export async function isCurrentUserAdmin(): Promise<boolean> {
 
   return data?.role === "admin";
 }
+
+export type ShellUser = {
+  id: string;
+  email: string;
+  fullName: string | null;
+  role: "student" | "lecturer" | "admin";
+  isAdmin: boolean;
+};
+
+export async function getOptionalShellUser(): Promise<ShellUser | null> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.getClaims();
+
+    if (error || typeof data?.claims?.sub !== "string") {
+      return null;
+    }
+
+    const userId = data.claims.sub;
+    const email =
+      typeof data.claims.email === "string" ? data.claims.email : "";
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name,role")
+      .eq("id", userId)
+      .maybeSingle();
+
+    const rawRole = profile?.role;
+    const role: ShellUser["role"] =
+      rawRole === "admin" || rawRole === "lecturer" ? rawRole : "student";
+
+    return {
+      id: userId,
+      email,
+      fullName: profile?.full_name ?? null,
+      role,
+      isAdmin: role === "admin",
+    };
+  } catch {
+    return null;
+  }
+}

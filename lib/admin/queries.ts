@@ -2,7 +2,9 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { getCampusDateString } from "@/lib/booking/validation";
 import {
+  computeDailyUtilizationSeries,
   computeRoomUtilization,
+  type DailyUtilizationPoint,
   type UtilizationBookingInput,
   type UtilizationReport,
   type UtilizationRoomInput,
@@ -224,7 +226,11 @@ export async function getUtilizationReport(params: {
   to: string;
   block?: string;
 }): Promise<{
-  data: { report: UtilizationReport; blocks: string[] } | null;
+  data: {
+    report: UtilizationReport;
+    dailySeries: DailyUtilizationPoint[];
+    blocks: string[];
+  } | null;
   error: string | null;
 }> {
   const supabase = await createClient();
@@ -302,8 +308,91 @@ export async function getUtilizationReport(params: {
     to: params.to,
   });
 
+  const dailySeries = computeDailyUtilizationSeries({
+    rooms: filteredRooms,
+    bookings,
+    timetables,
+    from: params.from,
+    to: params.to,
+  });
+
   return {
-    data: { report, blocks },
+    data: { report, dailySeries, blocks },
+    error: null,
+  };
+}
+
+export type AdminBlockedRoomItem = {
+  id: string;
+  code: string;
+  block: string;
+  block_reason: string | null;
+};
+
+export type AdminRecentBookingItem = {
+  id: string;
+  booking_date: string;
+  start_time: string;
+  end_time: string;
+  status: "confirmed" | "cancelled" | "admin_blocked";
+  created_at: string;
+  room_code: string;
+  room_block: string;
+};
+
+export async function getAdminRecentActivity(limit = 6): Promise<{
+  data: {
+    blockedRooms: AdminBlockedRoomItem[];
+    recentBookings: AdminRecentBookingItem[];
+  } | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const [blockedResult, bookingsResult] = await Promise.all([
+    supabase
+      .from("rooms")
+      .select("id,code,block,block_reason")
+      .eq("is_blocked", true)
+      .order("code")
+      .limit(8),
+    supabase
+      .from("bookings")
+      .select(
+        "id,booking_date,start_time,end_time,status,created_at,room:rooms(code,block)",
+      )
+      .order("created_at", { ascending: false })
+      .limit(limit),
+  ]);
+
+  if (blockedResult.error || bookingsResult.error) {
+    return {
+      data: null,
+      error: "Unable to load recent administration activity.",
+    };
+  }
+
+  const recentBookings: AdminRecentBookingItem[] = (
+    bookingsResult.data ?? []
+  ).map((row) => {
+    const room = normalizeRelation(row.room);
+    return {
+      id: row.id,
+      booking_date: row.booking_date,
+      start_time: row.start_time,
+      end_time: row.end_time,
+      status: row.status as AdminRecentBookingItem["status"],
+      created_at: row.created_at,
+      room_code: room?.code ?? "Unknown",
+      room_block: room?.block ?? "",
+    };
+  });
+
+  return {
+    data: {
+      blockedRooms: blockedResult.data ?? [],
+      recentBookings,
+    },
     error: null,
   };
 }

@@ -150,3 +150,89 @@ export async function getRoomByCode(
     error: null,
   };
 }
+
+export type DirectoryRoom = RoomSearchRoom & {
+  id: string;
+  is_bookable: boolean;
+  is_blocked: boolean;
+  block_reason: string | null;
+};
+
+export async function listDirectoryRooms(query?: string): Promise<{
+  rooms: DirectoryRoom[] | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  if (query && query.trim().length > 0) {
+    const searchResult = await searchRooms(query, 60);
+    if (searchResult.error || !searchResult.rooms) {
+      return { rooms: null, error: searchResult.error };
+    }
+    if (searchResult.rooms.length === 0) {
+      return { rooms: [], error: null };
+    }
+
+    const codes = searchResult.rooms.map((room) => room.code);
+    const { data, error } = await supabase
+      .from("rooms")
+      .select(`${roomSelect},id,is_bookable,is_blocked,block_reason`)
+      .in("code", codes)
+      .order("block")
+      .order("code");
+
+    if (error) {
+      return {
+        rooms: null,
+        error: "Room directory is unavailable. Please try again later.",
+      };
+    }
+
+    const rooms: DirectoryRoom[] = (data ?? []).map((room) => ({
+      ...room,
+      floor: Array.isArray(room.floor) ? (room.floor[0] ?? null) : room.floor,
+    }));
+
+    return { rooms, error: null };
+  }
+
+  const { data, error } = await supabase
+    .from("rooms")
+    .select(`${roomSelect},id,is_bookable,is_blocked,block_reason`)
+    .order("block")
+    .order("code");
+
+  if (error) {
+    return {
+      rooms: null,
+      error: "Room directory is unavailable. Please try again later.",
+    };
+  }
+
+  const rooms: DirectoryRoom[] = (data ?? []).map((room) => ({
+    ...room,
+    floor: Array.isArray(room.floor) ? (room.floor[0] ?? null) : room.floor,
+  }));
+
+  return { rooms, error: null };
+}
+
+export async function getCampusDirectoryCounts(): Promise<{
+  roomCount: number;
+  floorCount: number;
+}> {
+  try {
+    const supabase = await createClient();
+    const [roomsResult, floorsResult] = await Promise.all([
+      supabase.from("rooms").select("id", { count: "exact", head: true }),
+      supabase.from("floors").select("id", { count: "exact", head: true }),
+    ]);
+
+    return {
+      roomCount: roomsResult.count ?? 45,
+      floorCount: floorsResult.count ?? 6,
+    };
+  } catch {
+    return { roomCount: 45, floorCount: 6 };
+  }
+}
