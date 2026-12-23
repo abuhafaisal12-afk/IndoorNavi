@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { matchesRoomCategory, ROOM_CATEGORIES } from "../lib/rooms/categories.ts";
 import { partitionUserBookings } from "../lib/booking/tabs.ts";
+import { createOptionalImageStore } from "../lib/branding/optional-image.ts";
 
 test("matchesRoomCategory groups FCSIT room types accurately", () => {
   assert.equal(ROOM_CATEGORIES.length, 5);
@@ -44,4 +45,59 @@ test("partitionUserBookings separates upcoming, history, and cancelled/blocked r
     result.cancelled.map((item) => item.id),
     ["4", "5"],
   );
+});
+
+test("createOptionalImageStore defaults to fallback during SSR/hydration and only enables img after verified load", () => {
+  const probes = [];
+  const store = createOptionalImageStore(() => {
+    const probe = {
+      src: "",
+      naturalWidth: 0,
+      onload: null,
+      onerror: null,
+    };
+    probes.push(probe);
+    return probe;
+  });
+
+  // Server and pre-probe snapshots always start false (no broken <img> during SSR/hydration)
+  assert.equal(store.getServerSnapshot(), false);
+  assert.equal(store.getSnapshot("/images/fin-logo.png"), false);
+
+  let notifications = 0;
+  const unsub1 = store.subscribe("/images/fin-logo.png", () => {
+    notifications += 1;
+  });
+  // Concurrent subscriber for the same src shares the single probe
+  const unsub2 = store.subscribe("/images/fin-logo.png", () => {
+    notifications += 1;
+  });
+  assert.equal(probes.length, 1);
+  assert.equal(probes[0].src, "/images/fin-logo.png");
+  assert.equal(store.getSnapshot("/images/fin-logo.png"), false);
+
+  // Missing asset (404): stays false and caches status without re-probing
+  probes[0].onerror();
+  assert.equal(store.getSnapshot("/images/fin-logo.png"), false);
+  assert.equal(notifications, 2);
+
+  unsub1();
+  unsub2();
+
+  const unsub3 = store.subscribe("/images/fin-logo.png", () => {});
+  assert.equal(probes.length, 1);
+  unsub3();
+
+  // Present asset (200 with dimensions): switches to true and can fall back via markMissing
+  const unsubBg = store.subscribe("/images/campus-bg.png", () => {
+    notifications += 1;
+  });
+  assert.equal(probes.length, 2);
+  probes[1].naturalWidth = 1920;
+  probes[1].onload();
+  assert.equal(store.getSnapshot("/images/campus-bg.png"), true);
+
+  store.markMissing("/images/campus-bg.png");
+  assert.equal(store.getSnapshot("/images/campus-bg.png"), false);
+  unsubBg();
 });

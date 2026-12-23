@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useOptionalPublicImage } from "@/components/branding/useOptionalPublicImage";
+
+const CAMPUS_BG_SRC = "/images/campus-bg.png";
 
 type CampusBackdropProps = {
   className?: string;
 };
 
 export function CampusBackdrop({ className = "" }: CampusBackdropProps) {
-  const [imageMissing, setImageMissing] = useState(false);
+  const { imageAvailable, markImageMissing } =
+    useOptionalPublicImage(CAMPUS_BG_SRC);
 
   return (
     <div
@@ -57,13 +60,13 @@ export function CampusBackdrop({ className = "" }: CampusBackdropProps) {
       </svg>
 
       {/* User-exported 3D campus render drop-in slot */}
-      {!imageMissing ? (
+      {imageAvailable ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-center"
-          onError={() => setImageMissing(true)}
-          src="/images/campus-bg.png"
+          onError={markImageMissing}
+          src={CAMPUS_BG_SRC}
         />
       ) : null}
 

@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import { useOptionalPublicImage } from "@/components/branding/useOptionalPublicImage";
+
+const FIN_LOGO_SRC = "/images/fin-logo.png";
 
 type FinLogoProps = {
   compact?: boolean;
@@ -9,20 +11,21 @@ type FinLogoProps = {
 };
 
 export function FinLogo({ compact = false, href = "/" }: FinLogoProps) {
-  const [imageMissing, setImageMissing] = useState(false);
+  const { imageAvailable, markImageMissing } =
+    useOptionalPublicImage(FIN_LOGO_SRC);
 
   return (
     <Link
       className="group inline-flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
       href={href}
     >
-      {!imageMissing ? (
+      {imageAvailable ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           alt="FIN — FCSIT Indoor Navigator"
           className={compact ? "h-8 w-auto object-contain" : "h-9 w-auto object-contain"}
-          onError={() => setImageMissing(true)}
-          src="/images/fin-logo.png"
+          onError={markImageMissing}
+          src={FIN_LOGO_SRC}
         />
       ) : (
         <span className="inline-flex items-center gap-2.5">
