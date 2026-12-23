@@ -15,17 +15,17 @@ import {
 } from "@/lib/rooms/search-terms";
 
 type RoomSearchBoxProps = {
-  variant?: "light" | "dark";
+  variant?: "light" | "dark" | "hero" | "dashboard";
   initialQuery?: string;
   buttonLabel?: string;
   placeholder?: string;
 };
 
 export function RoomSearchBox({
-  variant = "light",
+  variant = "hero",
   initialQuery = "",
   buttonLabel = "Search",
-  placeholder = "Room code or name",
+  placeholder = "Search room code, room name or facility",
 }: RoomSearchBoxProps) {
   const router = useRouter();
   const listboxId = useId();
@@ -122,70 +122,144 @@ export function RoomSearchBox({
     }
   }
 
-  const inputClassName =
-    variant === "dark"
-      ? "min-h-12 flex-1 rounded-lg border border-slate-600 bg-white px-4 text-base text-slate-950 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-300"
-      : "min-h-12 flex-1 rounded-lg border border-slate-300 px-4 text-base outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200";
-  const buttonClassName =
-    variant === "dark"
-      ? "min-h-12 rounded-lg bg-sky-600 px-6 font-semibold text-white hover:bg-sky-500"
-      : "min-h-12 rounded-lg bg-sky-700 px-6 font-semibold text-white hover:bg-sky-800";
+  const isPillVariant = variant === "hero" || variant === "dashboard";
 
   return (
     <div className="relative">
-      <Form action="/search" className="flex flex-col gap-3 sm:flex-row">
-        <label className="sr-only" htmlFor={listboxId}>
-          Search FCSIT rooms by code or name
-        </label>
-        <input
-          aria-activedescendant={
-            activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined
+      {isPillVariant ? (
+        <Form
+          action="/search"
+          className={
+            variant === "hero"
+              ? "flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-xl sm:flex-row sm:items-center"
+              : "flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/95 p-2 shadow-lg sm:flex-row sm:items-center"
           }
-          aria-autocomplete="list"
-          aria-controls={rooms.length > 0 ? listboxId : undefined}
-          aria-expanded={isOpen && rooms.length > 0}
-          autoComplete="off"
-          className={inputClassName}
-          defaultValue={initialQuery}
-          id={listboxId}
-          maxLength={100}
-          name="q"
-          onBlur={() => {
-            window.setTimeout(() => setIsOpen(false), 120);
-          }}
-          onChange={(event) => {
-            const value = event.target.value;
-            setQuery(value);
-            setRooms([]);
-            setError("");
-            setActiveIndex(-1);
-            setIsLoading(value.trim().length >= 2);
-            setIsOpen(true);
-          }}
-          onFocus={() => {
-            if (rooms.length > 0) setIsOpen(true);
-          }}
-          onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          role="combobox"
-          type="search"
-        />
-        <button className={buttonClassName} type="submit">
-          {buttonLabel}
-        </button>
-      </Form>
+        >
+          <label className="sr-only" htmlFor={listboxId}>
+            Search FCSIT rooms by code or name
+          </label>
+          <div className="flex flex-1 items-center gap-2.5 pl-1.5">
+            <span
+              aria-hidden="true"
+              className={
+                variant === "hero"
+                  ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#181326] text-white"
+                  : "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-violet-600"
+              }
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
+              </svg>
+            </span>
+            <input
+              aria-activedescendant={
+                activeIndex >= 0
+                  ? `${listboxId}-option-${activeIndex}`
+                  : undefined
+              }
+              aria-autocomplete="list"
+              aria-controls={rooms.length > 0 ? listboxId : undefined}
+              aria-expanded={isOpen && rooms.length > 0}
+              autoComplete="off"
+              className="min-h-11 w-full bg-transparent pr-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none sm:text-base"
+              defaultValue={initialQuery}
+              id={listboxId}
+              maxLength={100}
+              name="q"
+              onBlur={() => {
+                window.setTimeout(() => setIsOpen(false), 120);
+              }}
+              onChange={(event) => {
+                const value = event.target.value;
+                setQuery(value);
+                setRooms([]);
+                setError("");
+                setActiveIndex(-1);
+                setIsLoading(value.trim().length >= 2);
+                setIsOpen(true);
+              }}
+              onFocus={() => {
+                if (rooms.length > 0) setIsOpen(true);
+              }}
+              onKeyDown={handleKeyDown}
+              placeholder={placeholder}
+              role="combobox"
+              type="search"
+            />
+          </div>
+          <button
+            className="fin-btn-primary inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-semibold text-white transition"
+            type="submit"
+          >
+            <span>{buttonLabel}</span>
+            {variant === "hero" ? <span aria-hidden="true">→</span> : null}
+          </button>
+        </Form>
+      ) : (
+        <Form action="/search" className="flex flex-col gap-3 sm:flex-row">
+          <label className="sr-only" htmlFor={listboxId}>
+            Search FCSIT rooms by code or name
+          </label>
+          <input
+            aria-activedescendant={
+              activeIndex >= 0
+                ? `${listboxId}-option-${activeIndex}`
+                : undefined
+            }
+            aria-autocomplete="list"
+            aria-controls={rooms.length > 0 ? listboxId : undefined}
+            aria-expanded={isOpen && rooms.length > 0}
+            autoComplete="off"
+            className="min-h-12 flex-1 rounded-xl border border-white/20 bg-white px-4 text-base text-slate-950 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-300"
+            defaultValue={initialQuery}
+            id={listboxId}
+            maxLength={100}
+            name="q"
+            onBlur={() => {
+              window.setTimeout(() => setIsOpen(false), 120);
+            }}
+            onChange={(event) => {
+              const value = event.target.value;
+              setQuery(value);
+              setRooms([]);
+              setError("");
+              setActiveIndex(-1);
+              setIsLoading(value.trim().length >= 2);
+              setIsOpen(true);
+            }}
+            onFocus={() => {
+              if (rooms.length > 0) setIsOpen(true);
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder={placeholder}
+            role="combobox"
+            type="search"
+          />
+          <button
+            className="fin-btn-primary min-h-12 rounded-xl px-6 font-semibold text-white"
+            type="submit"
+          >
+            {buttonLabel}
+          </button>
+        </Form>
+      )}
 
       {isOpen && query.trim().length >= 2 ? (
-        <div
-          className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-lg sm:right-28 sm:left-0"
-        >
+        <div className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-left shadow-2xl">
           {isLoading ? (
             <p className="px-4 py-3 text-sm text-slate-600" role="status">
               Finding matching rooms…
             </p>
           ) : null}
           {error ? (
-            <p className="px-4 py-3 text-sm text-rose-800" role="alert">
+            <p className="px-4 py-3 text-sm text-rose-700" role="alert">
               {error}
             </p>
           ) : null}
@@ -205,20 +279,20 @@ export function RoomSearchBox({
                 <li key={room.code} role="presentation">
                   <button
                     aria-selected={activeIndex === index}
-                    className={`block min-h-14 w-full px-4 py-2 text-left hover:bg-slate-100 focus:bg-slate-100 focus:outline-none ${
-                      activeIndex === index ? "bg-slate-100" : ""
+                    className={`block min-h-14 w-full px-4 py-2.5 text-left transition hover:bg-violet-50 focus:bg-violet-50 focus:outline-none ${
+                      activeIndex === index ? "bg-violet-50" : ""
                     }`}
                     id={`${listboxId}-option-${index}`}
-                    onMouseDown={(event) => event.preventDefault()}
                     onClick={() => selectRoom(room)}
+                    onMouseDown={(event) => event.preventDefault()}
                     role="option"
                     type="button"
                   >
                     <span className="flex items-center justify-between gap-3">
-                      <span className="font-semibold text-slate-950">
+                      <span className="font-semibold text-violet-950">
                         {room.code}
                       </span>
-                      <span className="text-xs text-slate-500">
+                      <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-violet-800">
                         {room.room_type}
                       </span>
                     </span>
@@ -226,7 +300,7 @@ export function RoomSearchBox({
                       {room.name_ms ?? room.name ?? "Name unavailable"}
                       {room.name_en ? ` · ${room.name_en}` : ""}
                     </span>
-                    <span className="block text-xs text-slate-600">
+                    <span className="block text-xs text-slate-500">
                       {room.block} · {room.floor?.name ?? "Floor unavailable"}
                     </span>
                   </button>
