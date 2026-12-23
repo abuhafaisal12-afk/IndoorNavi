@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  computeDailyUtilizationSeries,
   computeRoomUtilization,
   enumerateDatesInRange,
   mergeIntervals,
@@ -112,4 +113,43 @@ test("computes per-room utilization combining confirmed bookings and timetable w
 
   // Sorted highest utilization first
   assert.equal(report.rows[0]?.code, "BK1");
+});
+
+test("computeDailyUtilizationSeries returns one daily point per date with merged utilization", () => {
+  const series = computeDailyUtilizationSeries({
+    rooms: [
+      { id: "r1" },
+      { id: "r2" },
+    ],
+    bookings: [
+      {
+        room_id: "r1",
+        booking_date: "2026-12-21",
+        start_time: "09:00:00",
+        end_time: "11:00:00",
+        status: "confirmed",
+      },
+    ],
+    timetables: [
+      {
+        room_id: "r1",
+        day_of_week: 1,
+        start_time: "10:00:00",
+        end_time: "12:00:00",
+      },
+    ],
+    from: "2026-12-21",
+    to: "2026-12-22",
+  });
+
+  assert.equal(series.length, 2);
+  assert.equal(series[0]?.date, "2026-12-21");
+  assert.equal(series[0]?.dayLabel, "M");
+  assert.equal(series[0]?.occupiedHours, 3);
+  assert.equal(series[0]?.availableHours, 28);
+  assert.equal(series[0]?.utilizationPercent, 10.7);
+  assert.equal(series[1]?.date, "2026-12-22");
+  assert.equal(series[1]?.dayLabel, "T");
+  assert.equal(series[1]?.occupiedHours, 0);
+  assert.equal(series[1]?.utilizationPercent, 0);
 });

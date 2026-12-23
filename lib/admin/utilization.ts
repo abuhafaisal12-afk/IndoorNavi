@@ -343,3 +343,82 @@ export function computeRoomUtilization(params: {
     rows,
   };
 }
+
+export type DailyUtilizationPoint = {
+  date: string;
+  dayLabel: string;
+  occupiedHours: number;
+  availableHours: number;
+  utilizationPercent: number;
+};
+
+const SHORT_DAY_LABELS = ["M", "T", "W", "T", "F", "S", "S"] as const;
+
+export function computeDailyUtilizationSeries(params: {
+  rooms: ReadonlyArray<{ id: string }>;
+  bookings: readonly UtilizationBookingInput[];
+  timetables: readonly UtilizationTimetableInput[];
+  from: string;
+  to: string;
+}): DailyUtilizationPoint[] {
+  const { rooms, bookings, timetables, from, to } = params;
+  const dates = enumerateDatesInRange(from, to);
+  if (dates.length === 0) {
+    return [];
+  }
+
+  const bookingsByRoomAndDate = new Map<string, MinuteInterval[]>();
+  for (const booking of bookings) {
+    const interval = toOperatingInterval(booking.start_time, booking.end_time);
+    if (!interval) {
+      continue;
+    }
+    const key = `${booking.room_id}::${booking.booking_date}`;
+    const list = bookingsByRoomAndDate.get(key) ?? [];
+    list.push(interval);
+    bookingsByRoomAndDate.set(key, list);
+  }
+
+  const timetablesByRoomAndDay = new Map<string, MinuteInterval[]>();
+  for (const entry of timetables) {
+    const interval = toOperatingInterval(entry.start_time, entry.end_time);
+    if (!interval) {
+      continue;
+    }
+    const key = `${entry.room_id}::${entry.day_of_week}`;
+    const list = timetablesByRoomAndDay.get(key) ?? [];
+    list.push(interval);
+    timetablesByRoomAndDay.set(key, list);
+  }
+
+  const dailyAvailableMinutes = rooms.length * OPERATING_MINUTES_PER_DAY;
+  const availableHours = roundHours(dailyAvailableMinutes);
+
+  return dates.map((date) => {
+    const dayOfWeek = getIsoDayOfWeek(date);
+    let occupiedMinutes = 0;
+
+    for (const room of rooms) {
+      const dayBookings =
+        bookingsByRoomAndDate.get(`${room.id}::${date}`) ?? [];
+      const dayTimetables =
+        timetablesByRoomAndDay.get(`${room.id}::${dayOfWeek}`) ?? [];
+      occupiedMinutes += sumMergedMinutes(
+        mergeIntervals([...dayBookings, ...dayTimetables]),
+      );
+    }
+
+    const utilizationPercent =
+      dailyAvailableMinutes > 0
+        ? Math.round((occupiedMinutes / dailyAvailableMinutes) * 1000) / 10
+        : 0;
+
+    return {
+      date,
+      dayLabel: SHORT_DAY_LABELS[dayOfWeek - 1] ?? "?",
+      occupiedHours: roundHours(occupiedMinutes),
+      availableHours,
+      utilizationPercent,
+    };
+  });
+}
