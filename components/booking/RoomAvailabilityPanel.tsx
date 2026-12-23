@@ -49,9 +49,12 @@ export function RoomAvailabilityPanel({
           roomCode,
           date: targetDate,
         });
-        const response = await fetch(`/api/bookings/availability?${params.toString()}`, {
-          cache: "no-store",
-        });
+        const response = await fetch(
+          `/api/bookings/availability?${params.toString()}`,
+          {
+            cache: "no-store",
+          },
+        );
         const payload = (await response.json()) as {
           bookings?: AvailabilitySlot[];
           timetables?: DayTimetableEntry[];
@@ -59,7 +62,9 @@ export function RoomAvailabilityPanel({
         };
 
         if (!response.ok) {
-          setError(payload.error ?? "Unable to load availability for that date.");
+          setError(
+            payload.error ?? "Unable to load availability for that date.",
+          );
           return;
         }
 
@@ -91,35 +96,35 @@ export function RoomAvailabilityPanel({
   const loginTarget = `/login?next=${encodeURIComponent(bookingTarget)}`;
 
   return (
-    <section className="mt-8 border-t border-slate-200 pt-6">
+    <section className="border-t border-white/10 pt-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-slate-950">
+          <h2 className="text-xl font-semibold text-white">
             Booking availability
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-300">
             Bookings require at least 1 day notice and run between 08:00 and
             22:00 with no slot length limit.
           </p>
         </div>
         {isBlocked ? (
-          <span className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-900">
+          <span className="rounded-xl border border-rose-400/35 bg-rose-950/60 px-3.5 py-2 text-sm font-medium text-rose-200">
             {blockReason ? `Blocked: ${blockReason}` : "Room currently blocked"}
           </span>
         ) : !isBookable ? (
-          <span className="rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700">
+          <span className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-sm font-medium text-slate-300">
             Not bookable
           </span>
         ) : isSignedIn ? (
           <Link
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800"
+            className="fin-btn-primary inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold text-white"
             href={bookingTarget}
           >
             Book this room
           </Link>
         ) : (
           <Link
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800"
+            className="fin-btn-primary inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold text-white"
             href={loginTarget}
           >
             Sign in to book
@@ -129,13 +134,13 @@ export function RoomAvailabilityPanel({
 
       <div className="mt-5 max-w-xs">
         <label
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="mb-1.5 block text-xs font-semibold tracking-wider text-slate-300 uppercase"
           htmlFor="room-availability-date"
         >
           Check date
         </label>
         <input
-          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+          className="min-h-11 w-full rounded-xl border border-white/15 bg-[#12101c] px-3 text-base text-white outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/40"
           id="room-availability-date"
           min={minDate}
           onChange={(event) => handleDateChange(event.target.value)}
@@ -146,14 +151,14 @@ export function RoomAvailabilityPanel({
 
       {error ? (
         <p
-          className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
+          className="mt-4 rounded-xl border border-rose-400/35 bg-rose-950/60 px-4 py-3 text-sm text-rose-100"
           role="alert"
         >
           {error}
         </p>
       ) : null}
 
-      <div className="mt-4">
+      <div className="mt-4 rounded-2xl bg-white p-4 text-slate-950 shadow-lg sm:p-5">
         <SlotGrid
           bookings={bookings}
           date={date}
