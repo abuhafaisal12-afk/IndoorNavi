@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LinkPendingIndicator } from "@/components/shell/LinkPendingIndicator";
 
 const adminNavItems = [
   { href: "/admin", label: "Overview", exact: true },
@@ -28,13 +29,14 @@ export function AdminNav() {
             aria-current={isActive ? "page" : undefined}
             className={
               isActive
-                ? "fin-btn-primary inline-flex min-h-10 items-center rounded-xl px-4 text-xs font-semibold text-white sm:text-sm"
-                : "inline-flex min-h-10 items-center rounded-xl px-4 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white sm:text-sm"
+                ? "fin-btn-primary inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-white transition active:scale-[0.98] sm:text-sm"
+                : "inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-[0.98] sm:text-sm"
             }
             href={item.href}
             key={item.href}
           >
-            {item.label}
+            <span>{item.label}</span>
+            <LinkPendingIndicator className="" />
           </Link>
         );
       })}

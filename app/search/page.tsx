@@ -1,7 +1,7 @@
 import { SearchExplorer } from "@/components/search/SearchExplorer";
 import { AppSidebarShell } from "@/components/shell/AppSidebarShell";
 import { getOptionalShellUser } from "@/lib/auth/session";
-import { getRoomAvailability } from "@/lib/booking/queries";
+import { getRoomScheduleById } from "@/lib/booking/queries";
 import { getMinBookingDate } from "@/lib/booking/validation";
 import { listDirectoryRooms } from "@/lib/rooms/search";
 
@@ -10,19 +10,19 @@ type SearchPageProps = {
 };
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
-  const [params, user] = await Promise.all([
-    searchParams,
-    getOptionalShellUser(),
-  ]);
+  const params = await searchParams;
   const query = Array.isArray(params.q) ? params.q[0] : params.q;
   const minDate = getMinBookingDate();
 
-  const directory = await listDirectoryRooms(query);
+  const [user, directory] = await Promise.all([
+    getOptionalShellUser(),
+    listDirectoryRooms(query),
+  ]);
   const rooms = directory.rooms ?? [];
   const firstRoom = rooms[0] ?? null;
 
   const initialSchedule = firstRoom
-    ? await getRoomAvailability(firstRoom.code, minDate)
+    ? await getRoomScheduleById(firstRoom.id, minDate)
     : { data: null, error: null };
 
   return (

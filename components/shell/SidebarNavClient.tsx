@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FinLogo } from "@/components/branding/FinLogo";
+import { LinkPendingIndicator } from "@/components/shell/LinkPendingIndicator";
 import type { ShellUser } from "@/lib/auth/session";
 
 type NavItem = {
@@ -120,8 +121,8 @@ export function SidebarNavClient({ user, children }: SidebarNavClientProps) {
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "flex min-h-11 items-center gap-3 rounded-xl border border-violet-400/35 bg-violet-500/20 px-3.5 text-sm font-semibold text-white shadow-sm"
-                    : "flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+                    ? "flex min-h-11 items-center gap-3 rounded-xl border border-violet-400/35 bg-violet-500/20 px-3.5 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98]"
+                    : "flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white active:scale-[0.98]"
                 }
                 href={item.href}
                 key={item.href}
@@ -129,6 +130,7 @@ export function SidebarNavClient({ user, children }: SidebarNavClientProps) {
               >
                 <DiamondIcon active={active} />
                 <span>{item.label}</span>
+                <LinkPendingIndicator />
               </Link>
             );
           })}
@@ -147,8 +149,8 @@ export function SidebarNavClient({ user, children }: SidebarNavClientProps) {
                     aria-current={active ? "page" : undefined}
                     className={
                       active
-                        ? "flex min-h-10 items-center gap-3 rounded-xl border border-violet-400/35 bg-violet-500/20 px-3.5 text-sm font-semibold text-white"
-                        : "flex min-h-10 items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white"
+                        ? "flex min-h-10 items-center gap-3 rounded-xl border border-violet-400/35 bg-violet-500/20 px-3.5 text-sm font-semibold text-white transition active:scale-[0.98]"
+                        : "flex min-h-10 items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white active:scale-[0.98]"
                     }
                     href={item.href}
                     key={item.href}
@@ -156,6 +158,7 @@ export function SidebarNavClient({ user, children }: SidebarNavClientProps) {
                   >
                     <DiamondIcon active={active} />
                     <span>{item.label}</span>
+                    <LinkPendingIndicator />
                   </Link>
                 );
               })}

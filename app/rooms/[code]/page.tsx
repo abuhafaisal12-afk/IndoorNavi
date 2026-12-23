@@ -4,7 +4,7 @@ import { RoomAvailabilityPanel } from "@/components/booking/RoomAvailabilityPane
 import { RoomTypeThumbnail } from "@/components/rooms/RoomTypeThumbnail";
 import { AppSidebarShell } from "@/components/shell/AppSidebarShell";
 import { getOptionalShellUser } from "@/lib/auth/session";
-import { getRoomAvailability } from "@/lib/booking/queries";
+import { getRoomScheduleById } from "@/lib/booking/queries";
 import { getMinBookingDate } from "@/lib/booking/validation";
 import { getRoomByCode } from "@/lib/rooms/search";
 import { buildWeeklyTimetableMatrix } from "@/lib/rooms/timetable-matrix";
@@ -24,8 +24,11 @@ type RoomPageProps = {
 };
 
 export default async function RoomPage({ params }: RoomPageProps) {
-  const [{ code }, user] = await Promise.all([params, getOptionalShellUser()]);
-  const result = await getRoomByCode(code);
+  const { code } = await params;
+  const [user, result] = await Promise.all([
+    getOptionalShellUser(),
+    getRoomByCode(code),
+  ]);
 
   if (result.error) {
     throw new Error("Unable to load room information.");
@@ -37,7 +40,7 @@ export default async function RoomPage({ params }: RoomPageProps) {
 
   const room = result.data;
   const minDate = getMinBookingDate();
-  const availabilityResult = await getRoomAvailability(room.code, minDate);
+  const availabilityResult = await getRoomScheduleById(room.id, minDate);
   const isSignedIn = Boolean(user);
   const facilities =
     room.facilities.length > 0 ? room.facilities.join(", ") : "Not provided";

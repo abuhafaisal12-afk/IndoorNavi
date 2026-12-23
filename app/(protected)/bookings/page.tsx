@@ -1,6 +1,6 @@
 import { BookingWorkbench } from "@/components/booking/BookingWorkbench";
 import { getOptionalShellUser } from "@/lib/auth/session";
-import { getBookableRooms, getRoomAvailability } from "@/lib/booking/queries";
+import { getBookableRooms, getRoomScheduleById } from "@/lib/booking/queries";
 import {
   getMinBookingDate,
   isValidDateString,
@@ -13,8 +13,12 @@ type BookingsPageProps = {
 export default async function BookingsPage({
   searchParams,
 }: BookingsPageProps) {
-  const [{ room: requestedRoom, date: requestedDate }, user] =
-    await Promise.all([searchParams, getOptionalShellUser()]);
+  const [{ room: requestedRoom, date: requestedDate }, user, roomsResult] =
+    await Promise.all([
+      searchParams,
+      getOptionalShellUser(),
+      getBookableRooms(),
+    ]);
   const minDate = getMinBookingDate();
   const initialDate =
     requestedDate &&
@@ -23,7 +27,6 @@ export default async function BookingsPage({
       ? requestedDate
       : minDate;
 
-  const roomsResult = await getBookableRooms();
   if (roomsResult.error || !roomsResult.data) {
     throw new Error(roomsResult.error ?? "Unable to load rooms for booking.");
   }
@@ -33,7 +36,7 @@ export default async function BookingsPage({
     rooms.find((room) => room.code === requestedRoom) ?? rooms[0] ?? null;
 
   const initialAvailability = matchedRoom
-    ? await getRoomAvailability(matchedRoom.code, initialDate)
+    ? await getRoomScheduleById(matchedRoom.id, initialDate)
     : { data: null, error: null };
 
   return (

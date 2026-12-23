@@ -1,8 +1,10 @@
 import "server-only";
+import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-async function getVerifiedClaims() {
+const getVerifiedClaims = cache(async () => {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
 
@@ -11,7 +13,7 @@ async function getVerifiedClaims() {
   }
 
   return { supabase, claims: data?.claims };
-}
+});
 
 export async function requireUser(nextPath = "/account") {
   const { claims } = await getVerifiedClaims();
@@ -48,23 +50,8 @@ export async function requireAdmin(nextPath = "/admin") {
 }
 
 export async function isCurrentUserAdmin(): Promise<boolean> {
-  const { supabase, claims } = await getVerifiedClaims();
-
-  if (typeof claims?.sub !== "string") {
-    return false;
-  }
-
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", claims.sub)
-    .maybeSingle();
-
-  if (error) {
-    return false;
-  }
-
-  return data?.role === "admin";
+  const shellUser = await getOptionalShellUser();
+  return shellUser?.isAdmin ?? false;
 }
 
 export type ShellUser = {
@@ -75,37 +62,47 @@ export type ShellUser = {
   isAdmin: boolean;
 };
 
-export async function getOptionalShellUser(): Promise<ShellUser | null> {
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.auth.getClaims();
+export const getOptionalShellUser = cache(
+  async (): Promise<ShellUser | null> => {
+    try {
+      const cookieStore = await cookies();
+      const hasSupabaseAuthCookie = cookieStore
+        .getAll()
+        .some((cookie) => cookie.name.startsWith("sb-"));
 
-    if (error || typeof data?.claims?.sub !== "string") {
+      if (!hasSupabaseAuthCookie) {
+        return null;
+      }
+
+      const { supabase, claims } = await getVerifiedClaims();
+
+      if (typeof claims?.sub !== "string") {
+        return null;
+      }
+
+      const userId = claims.sub;
+      const email =
+        typeof claims.email === "string" ? claims.email : "";
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name,role")
+        .eq("id", userId)
+        .maybeSingle();
+
+      const rawRole = profile?.role;
+      const role: ShellUser["role"] =
+        rawRole === "admin" || rawRole === "lecturer" ? rawRole : "student";
+
+      return {
+        id: userId,
+        email,
+        fullName: profile?.full_name ?? null,
+        role,
+        isAdmin: role === "admin",
+      };
+    } catch {
       return null;
     }
-
-    const userId = data.claims.sub;
-    const email =
-      typeof data.claims.email === "string" ? data.claims.email : "";
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name,role")
-      .eq("id", userId)
-      .maybeSingle();
-
-    const rawRole = profile?.role;
-    const role: ShellUser["role"] =
-      rawRole === "admin" || rawRole === "lecturer" ? rawRole : "student";
-
-    return {
-      id: userId,
-      email,
-      fullName: profile?.full_name ?? null,
-      role,
-      isAdmin: role === "admin",
-    };
-  } catch {
-    return null;
-  }
-}
+  },
+);

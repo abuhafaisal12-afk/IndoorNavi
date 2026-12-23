@@ -86,6 +86,52 @@ export async function getBookableRooms(): Promise<{
   return { data: rooms, error: null };
 }
 
+export async function getRoomScheduleById(
+  roomId: string,
+  date: string,
+): Promise<{
+  data: { bookings: AvailabilitySlot[]; timetables: DayTimetableEntry[] } | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+  const dayOfWeek = getIsoDayOfWeek(date);
+
+  const [availabilityResult, timetableResult] = await Promise.all([
+    supabase
+      .from("booking_availability")
+      .select("start_time,end_time,status")
+      .eq("room_id", roomId)
+      .eq("booking_date", date)
+      .order("start_time"),
+    supabase
+      .from("timetables")
+      .select("id,course_code,title,start_time,end_time,lecturer")
+      .eq("room_id", roomId)
+      .eq("day_of_week", dayOfWeek)
+      .order("start_time"),
+  ]);
+
+  if (availabilityResult.error || timetableResult.error) {
+    return {
+      data: null,
+      error: "Unable to load schedule for the selected date.",
+    };
+  }
+
+  const bookings: AvailabilitySlot[] = (availabilityResult.data ?? []).filter(
+    (slot): slot is AvailabilitySlot =>
+      slot.status === "confirmed" || slot.status === "admin_blocked",
+  );
+
+  return {
+    data: {
+      bookings,
+      timetables: timetableResult.data ?? [],
+    },
+    error: null,
+  };
+}
+
 export async function getRoomAvailability(
   roomCode: string,
   date: string,

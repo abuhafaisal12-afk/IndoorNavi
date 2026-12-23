@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { CampusBackdrop } from "@/components/branding/CampusBackdrop";
 import { FinLogo } from "@/components/branding/FinLogo";
+import { LinkPendingIndicator } from "@/components/shell/LinkPendingIndicator";
 import type { ShellUser } from "@/lib/auth/session";
 
 type PublicHeroShellProps = {
@@ -48,30 +49,34 @@ export function PublicHeroShell({
               <Link
                 className={
                   activeNav === "explore"
-                    ? "rounded-full bg-white/85 px-4 py-1.5 text-sm font-semibold text-violet-900 shadow-sm"
-                    : "rounded-full px-4 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/15 hover:text-white"
+                    ? "inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-1.5 text-sm font-semibold text-violet-900 shadow-sm transition active:scale-[0.98]"
+                    : "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/15 hover:text-white active:scale-[0.98]"
                 }
                 href="/"
               >
-                Explore
+                <span>Explore</span>
+                <LinkPendingIndicator className="" />
               </Link>
               <Link
-                className="rounded-full px-4 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/15 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/15 hover:text-white active:scale-[0.98]"
                 href="/search"
               >
-                Find a room
+                <span>Find a room</span>
+                <LinkPendingIndicator className="" />
               </Link>
               <Link
-                className="rounded-full px-4 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/15 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/15 hover:text-white active:scale-[0.98]"
                 href="/bookings"
               >
-                Bookings
+                <span>Bookings</span>
+                <LinkPendingIndicator className="" />
               </Link>
               <Link
-                className="rounded-full px-4 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/15 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/15 hover:text-white active:scale-[0.98]"
                 href="/navigate"
               >
-                Interactive Map
+                <span>Interactive Map</span>
+                <LinkPendingIndicator className="" />
               </Link>
             </nav>
 
