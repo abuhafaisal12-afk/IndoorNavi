@@ -6,7 +6,7 @@ export function InteractiveMapPreview() {
   const [mode, setMode] = useState<"2d" | "3d">("2d");
 
   return (
-    <div className="flex h-full flex-col justify-between gap-4">
+    <div className="flex flex-1 flex-col justify-between gap-4">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-lg font-semibold text-white">
           2D &amp; 3D Interactive Maps
@@ -181,13 +181,13 @@ export function InteractiveMapPreview() {
             />
             <text
               fill="#94a3b8"
-              fontSize="6"
+              fontSize="5.4"
               fontWeight="600"
               textAnchor="middle"
-              x="221"
+              x="220"
               y="109"
             >
-              CONNECTING BRIDGE
+              BRIDGE
             </text>
 
             {/* Blok B rotunda */}
@@ -207,15 +207,15 @@ export function InteractiveMapPreview() {
               fontSize="6.5"
               fontWeight="700"
               textAnchor="middle"
-              x="332"
-              y="72"
+              x="337"
+              y="62"
             >
               BLOK B
             </text>
 
             {/* Highlighted indoor route */}
             <path
-              d="M100 142 L100 86 L295 86 L325 70"
+              d="M100 142 L100 86 L295 86 L324 73"
               fill="none"
               stroke="#7c3aed"
               strokeDasharray="4 3"
@@ -223,7 +223,7 @@ export function InteractiveMapPreview() {
               strokeWidth="3.2"
             />
             <circle cx="100" cy="142" fill="#22c55e" r="4.5" />
-            <circle cx="325" cy="70" fill="#a855f7" r="5" stroke="#fff" strokeWidth="1.5" />
+            <circle cx="324" cy="73" fill="#a855f7" r="4.8" stroke="#fff" strokeWidth="1.5" />
 
             {/* Destination callout */}
             <rect
@@ -257,7 +257,7 @@ export function InteractiveMapPreview() {
 
 export function QrCheckpointPreview() {
   return (
-    <div className="flex h-full flex-col justify-between gap-4">
+    <div className="flex flex-1 flex-col justify-between gap-4">
       <div className="flex items-start justify-between gap-4">
         <h3 className="text-lg font-semibold leading-snug text-white">
           QR Navigation

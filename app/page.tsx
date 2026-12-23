@@ -32,26 +32,28 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-10 grid gap-5 md:grid-cols-2">
-              <div className="rounded-3xl border border-white/12 bg-[#1c182c]/85 p-6 shadow-xl transition hover:border-violet-400/35">
+              <div className="flex flex-col justify-between rounded-3xl border border-white/12 bg-[#1c182c]/85 p-6 shadow-xl transition hover:border-violet-400/35">
                 <InteractiveMapPreview />
-                <div className="mt-4">
+                <div className="mt-5 border-t border-white/10 pt-4">
                   <Link
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 hover:text-violet-200"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
                     href="/navigate"
                   >
-                    Open interactive navigation <span aria-hidden="true">→</span>
+                    <span>Open interactive navigation</span>
+                    <span aria-hidden="true">→</span>
                   </Link>
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-white/12 bg-[#1c182c]/85 p-6 shadow-xl transition hover:border-violet-400/35">
+              <div className="flex flex-col justify-between rounded-3xl border border-white/12 bg-[#1c182c]/85 p-6 shadow-xl transition hover:border-violet-400/35">
                 <QrCheckpointPreview />
-                <div className="mt-4">
+                <div className="mt-5 border-t border-white/10 pt-4">
                   <Link
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 hover:text-violet-200"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
                     href="/navigate"
                   >
-                    Scan a QR checkpoint <span aria-hidden="true">→</span>
+                    <span>Scan a QR checkpoint</span>
+                    <span aria-hidden="true">→</span>
                   </Link>
                 </div>
               </div>
