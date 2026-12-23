@@ -40,10 +40,10 @@ export function NavigationWorkbench({
 
   const hasGraphData = data.nodes.length > 0 && data.edges.length > 0;
 
-  const floorsById = useMemo(() => {
-    const map = new Map(data.floors.map((floor) => [floor.id, floor]));
-    return map;
-  }, [data.floors]);
+  const floorsById = useMemo(
+    () => new Map(data.floors.map((floor) => [floor.id, floor])),
+    [data.floors],
+  );
 
   const roomsByBlock = useMemo(() => {
     const groups = new Map<string, NavigationRoom[]>();
@@ -70,7 +70,10 @@ export function NavigationWorkbench({
     }
 
     for (const node of data.nodes) {
-      if (node.node_type === "entrance" || node.node_type === "block_connector") {
+      if (
+        node.node_type === "entrance" ||
+        node.node_type === "block_connector"
+      ) {
         const floor = floorsById.get(node.floor_id);
         const locationLabel = floor
           ? `${floor.block}${floor.name ? ` · ${floor.name}` : ""}`
@@ -128,7 +131,6 @@ export function NavigationWorkbench({
     );
   }, [data.rooms, destCode]);
 
-  // Keep URL query parameters in sync for shareable links without full navigation
   useEffect(() => {
     if (typeof window === "undefined") {
       return;
@@ -144,7 +146,11 @@ export function NavigationWorkbench({
   }, [destCode, matchedStart, selectedDestRoom, startValue]);
 
   const routeResult = useMemo(() => {
-    if (!hasGraphData || !matchedStart?.nodeId || !selectedDestRoom?.graph_node_id) {
+    if (
+      !hasGraphData ||
+      !matchedStart?.nodeId ||
+      !selectedDestRoom?.graph_node_id
+    ) {
       return null;
     }
 
@@ -209,19 +215,19 @@ export function NavigationWorkbench({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-3xl border border-white/12 bg-[#171422]/90 p-5 shadow-xl sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-slate-950">
+            <h2 className="text-lg font-semibold text-white">
               Plan your indoor route
             </h2>
-            <p className="mt-0.5 text-sm text-slate-600">
+            <p className="mt-0.5 text-sm text-slate-300">
               Choose your starting point or scan a nearby QR checkpoint, then
               select your destination room.
             </p>
           </div>
           <button
-            className="min-h-11 rounded-lg border border-sky-200 bg-sky-50 px-4 text-sm font-semibold text-sky-900 hover:bg-sky-100"
+            className="fin-btn-primary min-h-11 rounded-xl px-4 text-sm font-semibold text-white"
             onClick={() => setScannerOpen(true)}
             type="button"
           >
@@ -231,7 +237,7 @@ export function NavigationWorkbench({
 
         {qrNotice ? (
           <p
-            className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm text-sky-950"
+            className="mt-4 rounded-xl border border-violet-400/35 bg-violet-500/15 px-4 py-2.5 text-sm text-violet-100"
             role="status"
           >
             {qrNotice}
@@ -240,10 +246,13 @@ export function NavigationWorkbench({
 
         {unmatchedStartCode ? (
           <p
-            className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-950"
+            className="mt-4 rounded-xl border border-amber-400/35 bg-amber-950/50 px-4 py-2.5 text-sm text-amber-100"
             role="status"
           >
-            Start checkpoint <span className="font-mono font-semibold">{unmatchedStartCode}</span>{" "}
+            Start checkpoint{" "}
+            <span className="font-mono font-semibold">
+              {unmatchedStartCode}
+            </span>{" "}
             was received from the link/QR code, but it is not registered in the
             navigation graph yet.
           </p>
@@ -252,13 +261,13 @@ export function NavigationWorkbench({
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           <div>
             <label
-              className="mb-1.5 block text-sm font-medium text-slate-800"
+              className="mb-1.5 block text-xs font-semibold tracking-wider text-slate-300 uppercase"
               htmlFor="nav-start"
             >
               Starting point
             </label>
             <select
-              className="min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+              className="min-h-12 w-full rounded-xl border border-white/15 bg-[#100d19] px-3 text-sm text-white outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/40"
               id="nav-start"
               onChange={(event) => {
                 setStartValue(event.target.value);
@@ -270,7 +279,10 @@ export function NavigationWorkbench({
               {groupedStartOptions.map(([group, options]) => (
                 <optgroup key={group} label={group}>
                   {options.map((option) => (
-                    <option key={`${group}-${option.value}`} value={option.value}>
+                    <option
+                      key={`${group}-${option.value}`}
+                      value={option.value}
+                    >
                       {option.label}
                     </option>
                   ))}
@@ -281,13 +293,13 @@ export function NavigationWorkbench({
 
           <div>
             <label
-              className="mb-1.5 block text-sm font-medium text-slate-800"
+              className="mb-1.5 block text-xs font-semibold tracking-wider text-slate-300 uppercase"
               htmlFor="nav-dest"
             >
               Destination room
             </label>
             <select
-              className="min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+              className="min-h-12 w-full rounded-xl border border-white/15 bg-[#100d19] px-3 text-sm text-white outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/40"
               id="nav-dest"
               onChange={(event) => setDestCode(event.target.value)}
               value={selectedDestRoom?.code ?? ""}
@@ -307,10 +319,10 @@ export function NavigationWorkbench({
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-200">
             <input
               checked={accessibleOnly}
-              className="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600"
+              className="h-4 w-4 rounded border-white/30 bg-[#100d19] accent-violet-500"
               onChange={(event) => setAccessibleOnly(event.target.checked)}
               type="checkbox"
             />
@@ -319,7 +331,7 @@ export function NavigationWorkbench({
 
           {canSwap ? (
             <button
-              className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="min-h-10 rounded-xl border border-white/15 bg-white/5 px-3.5 text-sm font-medium text-slate-200 hover:bg-white/10"
               onClick={handleSwap}
               type="button"
             >
@@ -330,10 +342,10 @@ export function NavigationWorkbench({
       </section>
 
       {selectedDestRoom ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-3xl border border-white/30 bg-[#cfc9dc] p-5 text-slate-950 shadow-xl sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-sky-700">
+              <p className="text-xs font-bold tracking-[0.14em] text-violet-800 uppercase">
                 Destination · {selectedDestRoom.block}
                 {selectedDestRoom.floor?.name
                   ? ` · ${selectedDestRoom.floor.name}`
@@ -342,32 +354,40 @@ export function NavigationWorkbench({
               <h2 className="mt-1 text-2xl font-bold text-slate-950">
                 {selectedDestRoom.code}
               </h2>
-              <p className="mt-1 text-sm text-slate-700">
+              <p className="mt-1 text-sm font-medium text-slate-800">
                 {selectedDestRoom.name_ms ?? selectedDestRoom.name ?? ""}
                 {selectedDestRoom.name_en
                   ? ` · ${selectedDestRoom.name_en}`
                   : ""}
               </p>
             </div>
-            <Link
-              className="min-h-11 inline-flex items-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-              href={`/rooms/${encodeURIComponent(selectedDestRoom.code)}`}
-            >
-              View room details
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                className="inline-flex min-h-11 items-center rounded-xl border border-slate-900/15 bg-white/80 px-4 text-sm font-semibold text-slate-900 hover:bg-white"
+                href={`/rooms/${encodeURIComponent(selectedDestRoom.code)}`}
+              >
+                Room details
+              </Link>
+              <Link
+                className="fin-btn-primary inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold text-white"
+                href={`/bookings?room=${encodeURIComponent(selectedDestRoom.code)}`}
+              >
+                Book slot
+              </Link>
+            </div>
           </div>
         </section>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
-          <h2 className="text-lg font-semibold text-slate-950">
+        <section className="rounded-3xl border border-white/12 bg-[#171422]/90 p-5 shadow-xl sm:p-6 lg:col-span-7">
+          <h2 className="text-lg font-semibold text-white">
             Step-by-step directions
           </h2>
 
           {!hasGraphData ? (
-            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-slate-700">
-              <p className="font-semibold text-slate-900">
+            <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-5 text-sm leading-6 text-slate-300">
+              <p className="font-semibold text-white">
                 Floor-plan navigation graph is pending
               </p>
               <p className="mt-1.5">
@@ -375,13 +395,13 @@ export function NavigationWorkbench({
                 ready. Step-by-step indoor directions and walking times will
                 activate automatically as soon as FCSIT floor-plan SVGs and
                 walkable graph nodes (including the{" "}
-                <span className="font-mono">LINK-A-TO-B</span> ↔{" "}
-                <span className="font-mono">LINK-B-TO-A</span> bridge) are
-                seeded.
+                <span className="font-mono text-violet-300">LINK-A-TO-B</span> ↔{" "}
+                <span className="font-mono text-violet-300">LINK-B-TO-A</span>{" "}
+                bridge) are seeded.
               </p>
             </div>
           ) : !matchedStart || !selectedDestRoom ? (
-            <p className="mt-4 rounded-xl bg-slate-50 px-4 py-4 text-sm text-slate-600">
+            <p className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-sm text-slate-300">
               Select both a starting point and a destination room above to
               generate walking directions.
             </p>
@@ -391,7 +411,7 @@ export function NavigationWorkbench({
             </div>
           ) : (
             <p
-              className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+              className="mt-4 rounded-2xl border border-amber-400/35 bg-amber-950/50 px-4 py-3 text-sm text-amber-100"
               role="alert"
             >
               {routeResult?.message ??
@@ -400,22 +420,20 @@ export function NavigationWorkbench({
           )}
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5">
-          <h2 className="text-lg font-semibold text-slate-950">
-            2D Floor Map
-          </h2>
-          <div className="mt-4 flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-            <p className="text-sm font-semibold text-slate-800">
+        <section className="rounded-3xl border border-white/12 bg-[#171422]/90 p-5 shadow-xl sm:p-6 lg:col-span-5">
+          <h2 className="text-lg font-semibold text-white">2D Floor Map</h2>
+          <div className="mt-4 flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-violet-400/30 bg-[#110e1c] p-6 text-center">
+            <p className="text-sm font-semibold text-white">
               Interactive SVG floor plan coming soon
             </p>
-            <p className="mt-2 max-w-xs text-xs leading-5 text-slate-600">
+            <p className="mt-2 max-w-xs text-xs leading-5 text-slate-400">
               Once per-floor SVGs for Blok A and Blok B (Aras Bawah, Aras Dua,
               Aras Tiga) are supplied, the zoomable floor map and highlighted
               route overlay will render here.
             </p>
             {routeResult && routeResult.ok ? (
-              <div className="mt-4 w-full rounded-lg border border-slate-200 bg-white p-3 text-left text-xs text-slate-700">
-                <p className="font-semibold text-slate-900">
+              <div className="mt-4 w-full rounded-xl border border-white/10 bg-white/5 p-3 text-left text-xs text-slate-200">
+                <p className="font-semibold text-violet-200">
                   Route segments ready ({routeResult.route.segments.length})
                 </p>
                 <ul className="mt-1.5 space-y-1">

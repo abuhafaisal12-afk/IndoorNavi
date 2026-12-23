@@ -1,18 +1,15 @@
 export default function NavigateLoading() {
   return (
-    <main className="mx-auto min-h-dvh max-w-5xl px-5 py-8 sm:py-12">
-      <div className="animate-pulse space-y-6">
-        <div className="h-4 w-40 rounded bg-slate-200" />
-        <div className="space-y-2">
-          <div className="h-8 w-64 rounded bg-slate-200" />
-          <div className="h-4 w-96 max-w-full rounded bg-slate-200" />
-        </div>
-        <div className="h-48 rounded-2xl border border-slate-200 bg-white p-6" />
+    <div className="fin-ambient-bg min-h-dvh px-5 py-10">
+      <div className="mx-auto max-w-5xl animate-pulse space-y-6">
+        <div className="h-5 w-44 rounded-lg bg-white/10" />
+        <div className="h-9 w-64 rounded-lg bg-white/15" />
+        <div className="h-44 rounded-3xl border border-white/10 bg-white/5" />
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="h-64 rounded-2xl border border-slate-200 bg-white lg:col-span-7" />
-          <div className="h-64 rounded-2xl border border-slate-200 bg-white lg:col-span-5" />
+          <div className="h-72 rounded-3xl border border-white/10 bg-white/5 lg:col-span-7" />
+          <div className="h-72 rounded-3xl border border-white/10 bg-white/5 lg:col-span-5" />
         </div>
       </div>
-    </main>
+    </div>
   );
 }

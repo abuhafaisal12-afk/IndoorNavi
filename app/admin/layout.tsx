@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { requireAdmin } from "@/lib/auth/session";
+import { AppSidebarShell } from "@/components/shell/AppSidebarShell";
+import { getOptionalShellUser, requireAdmin } from "@/lib/auth/session";
 
 export default async function AdminLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   await requireAdmin();
+  const user = await getOptionalShellUser();
 
   return (
-    <div className="min-h-dvh bg-slate-50">
-      <AdminNav />
-      <main className="mx-auto max-w-6xl px-5 py-8 sm:py-10">{children}</main>
-    </div>
+    <AppSidebarShell user={user}>
+      <div className="space-y-6">
+        <AdminNav />
+        {children}
+      </div>
+    </AppSidebarShell>
   );
 }

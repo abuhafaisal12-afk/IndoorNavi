@@ -11,13 +11,13 @@ export default async function AdminRoomsPage() {
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-sm font-semibold uppercase tracking-widest text-sky-700">
+        <p className="text-xs font-semibold tracking-[0.16em] text-violet-300 uppercase">
           5.1 Room Management
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">
           Manage rooms
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+        <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-300">
           Add confirmed rooms or update bilingual names, floor assignments,
           types, capacity, facilities, and booking eligibility.
         </p>

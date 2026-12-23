@@ -71,11 +71,12 @@ export function SearchExplorer({
     initialSelectedCode,
   );
   const [selectedDate, setSelectedDate] = useState(minDate);
-  const [bookings, setBookings] = useState<AvailabilitySlot[]>(initialBookings);
-  const [timetables, setTimetables] =
-    useState<DayTimetableEntry[]>(initialTimetables);
-  const [loadingSchedule, setLoadingSchedule] = useState(false);
-  const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [fetchedSchedule, setFetchedSchedule] = useState<{
+    key: string;
+    bookings: AvailabilitySlot[];
+    timetables: DayTimetableEntry[];
+    error: string | null;
+  } | null>(null);
 
   const filteredRooms = useMemo(
     () => rooms.filter((room) => matchesRoomCategory(room.room_type, category)),
@@ -94,22 +95,18 @@ export function SearchExplorer({
   }, [filteredRooms, selectedCode]);
 
   const activeRoomCode = activeRoom?.code ?? null;
+  const activeScheduleKey = activeRoomCode
+    ? `${activeRoomCode}::${selectedDate}`
+    : null;
+  const isInitialSchedule =
+    activeRoomCode === initialSelectedCode && selectedDate === minDate;
 
   useEffect(() => {
-    if (!activeRoomCode) {
-      return;
-    }
-    if (activeRoomCode === initialSelectedCode && selectedDate === minDate) {
-      setBookings(initialBookings);
-      setTimetables(initialTimetables);
-      setScheduleError(null);
+    if (!activeRoomCode || !activeScheduleKey || isInitialSchedule) {
       return;
     }
 
     const controller = new AbortController();
-    setLoadingSchedule(true);
-    setScheduleError(null);
-
     const params = new URLSearchParams({
       roomCode: activeRoomCode,
       date: selectedDate,
@@ -130,30 +127,37 @@ export function SearchExplorer({
             payload.error ?? "Unable to load schedule for this room.",
           );
         }
-        setBookings(payload.bookings ?? []);
-        setTimetables(payload.timetables ?? []);
+        setFetchedSchedule({
+          key: activeScheduleKey,
+          bookings: payload.bookings ?? [],
+          timetables: payload.timetables ?? [],
+          error: null,
+        });
       })
       .catch((error: unknown) => {
         if (error instanceof Error && error.name === "AbortError") {
           return;
         }
-        setScheduleError("Unable to load schedule right now.");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoadingSchedule(false);
-        }
+        setFetchedSchedule({
+          key: activeScheduleKey,
+          bookings: [],
+          timetables: [],
+          error: "Unable to load schedule right now.",
+        });
       });
 
     return () => controller.abort();
-  }, [
-    activeRoomCode,
-    initialBookings,
-    initialSelectedCode,
-    initialTimetables,
-    minDate,
-    selectedDate,
-  ]);
+  }, [activeRoomCode, activeScheduleKey, isInitialSchedule, selectedDate]);
+
+  const scheduleError = isInitialSchedule
+    ? null
+    : fetchedSchedule?.key === activeScheduleKey
+      ? fetchedSchedule.error
+      : null;
+  const loadingSchedule =
+    Boolean(activeScheduleKey) &&
+    !isInitialSchedule &&
+    fetchedSchedule?.key !== activeScheduleKey;
 
   const dateStrip = useMemo(
     () =>
@@ -165,10 +169,25 @@ export function SearchExplorer({
   );
 
   const selectedDateMeta = parseDateParts(selectedDate);
-  const hourlyRows = useMemo(
-    () => buildHourlyAvailability(bookings, timetables),
-    [bookings, timetables],
-  );
+  const hourlyRows = useMemo(() => {
+    const activeBookings = isInitialSchedule
+      ? initialBookings
+      : fetchedSchedule?.key === activeScheduleKey
+        ? fetchedSchedule.bookings
+        : [];
+    const activeTimetables = isInitialSchedule
+      ? initialTimetables
+      : fetchedSchedule?.key === activeScheduleKey
+        ? fetchedSchedule.timetables
+        : [];
+    return buildHourlyAvailability(activeBookings, activeTimetables);
+  }, [
+    activeScheduleKey,
+    fetchedSchedule,
+    initialBookings,
+    initialTimetables,
+    isInitialSchedule,
+  ]);
 
   return (
     <div className="space-y-6">

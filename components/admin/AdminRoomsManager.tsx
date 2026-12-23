@@ -13,6 +13,11 @@ type AdminRoomsManagerProps = {
 
 const initialFormState: RoomFormState = {};
 
+const inputClass =
+  "min-h-11 w-full rounded-xl border border-white/15 bg-[#100d19] px-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/40";
+const labelClass =
+  "mb-1.5 block text-xs font-semibold tracking-wider text-slate-300 uppercase";
+
 type RoomEditorFormProps = {
   mode: "create" | "edit";
   room: AdminRoomRecord | null;
@@ -32,13 +37,13 @@ function RoomEditorForm({
   const [state, formAction, pending] = useActionState(action, initialFormState);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section className="rounded-3xl border border-white/10 bg-[#151221]/95 p-6 shadow-xl">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-xl font-semibold text-slate-950">
+          <h2 className="text-xl font-semibold text-white">
             {mode === "create" ? "Add new room" : `Edit ${room?.code ?? "room"}`}
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-300">
             {mode === "create"
               ? "Add a confirmed room to the bilingual directory."
               : "Changes immediately update public search, room details, and booking eligibility."}
@@ -46,7 +51,7 @@ function RoomEditorForm({
         </div>
         {mode === "edit" ? (
           <button
-            className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+            className="min-h-10 rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-white hover:bg-white/10"
             onClick={onSwitchToCreate}
             type="button"
           >
@@ -57,7 +62,7 @@ function RoomEditorForm({
 
       {state.success ? (
         <p
-          className="mt-4 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950"
+          className="mt-4 rounded-xl border border-emerald-400/35 bg-emerald-950/60 px-4 py-3 text-sm text-emerald-100"
           role="status"
         >
           {state.success}
@@ -66,7 +71,7 @@ function RoomEditorForm({
 
       {state.error ? (
         <p
-          className="mt-4 rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900"
+          className="mt-4 rounded-xl border border-rose-400/35 bg-rose-950/60 px-4 py-3 text-sm text-rose-100"
           role="alert"
         >
           {state.error}
@@ -80,14 +85,11 @@ function RoomEditorForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label
-              className="mb-1.5 block text-sm font-medium text-slate-800"
-              htmlFor="room-code"
-            >
+            <label className={labelClass} htmlFor="room-code">
               Room code
             </label>
             <input
-              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base uppercase text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+              className={`${inputClass} uppercase`}
               defaultValue={room?.code ?? ""}
               id="room-code"
               maxLength={40}
@@ -97,21 +99,18 @@ function RoomEditorForm({
               type="text"
             />
             {state.fieldErrors?.code?.[0] ? (
-              <p className="mt-1 text-xs text-rose-700">
+              <p className="mt-1 text-xs text-rose-300">
                 {state.fieldErrors.code[0]}
               </p>
             ) : null}
           </div>
 
           <div>
-            <label
-              className="mb-1.5 block text-sm font-medium text-slate-800"
-              htmlFor="room-floor"
-            >
+            <label className={labelClass} htmlFor="room-floor">
               Block &amp; floor
             </label>
             <select
-              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+              className={inputClass}
               defaultValue={room?.floor_id ?? floors[0]?.id ?? ""}
               id="room-floor"
               name="floorId"
@@ -125,7 +124,7 @@ function RoomEditorForm({
               ))}
             </select>
             {state.fieldErrors?.floorId?.[0] ? (
-              <p className="mt-1 text-xs text-rose-700">
+              <p className="mt-1 text-xs text-rose-300">
                 {state.fieldErrors.floorId[0]}
               </p>
             ) : null}
@@ -133,14 +132,11 @@ function RoomEditorForm({
         </div>
 
         <div>
-          <label
-            className="mb-1.5 block text-sm font-medium text-slate-800"
-            htmlFor="room-name-ms"
-          >
+          <label className={labelClass} htmlFor="room-name-ms">
             Malay name (primary)
           </label>
           <input
-            className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+            className={inputClass}
             defaultValue={room?.name_ms ?? room?.name ?? ""}
             id="room-name-ms"
             maxLength={160}
@@ -150,21 +146,18 @@ function RoomEditorForm({
             type="text"
           />
           {state.fieldErrors?.nameMs?.[0] ? (
-            <p className="mt-1 text-xs text-rose-700">
+            <p className="mt-1 text-xs text-rose-300">
               {state.fieldErrors.nameMs[0]}
             </p>
           ) : null}
         </div>
 
         <div>
-          <label
-            className="mb-1.5 block text-sm font-medium text-slate-800"
-            htmlFor="room-name-en"
-          >
+          <label className={labelClass} htmlFor="room-name-en">
             English name (optional)
           </label>
           <input
-            className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+            className={inputClass}
             defaultValue={room?.name_en ?? ""}
             id="room-name-en"
             maxLength={160}
@@ -173,7 +166,7 @@ function RoomEditorForm({
             type="text"
           />
           {state.fieldErrors?.nameEn?.[0] ? (
-            <p className="mt-1 text-xs text-rose-700">
+            <p className="mt-1 text-xs text-rose-300">
               {state.fieldErrors.nameEn[0]}
             </p>
           ) : null}
@@ -181,14 +174,11 @@ function RoomEditorForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label
-              className="mb-1.5 block text-sm font-medium text-slate-800"
-              htmlFor="room-type"
-            >
+            <label className={labelClass} htmlFor="room-type">
               Room type
             </label>
             <input
-              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+              className={inputClass}
               defaultValue={room?.room_type ?? ""}
               id="room-type"
               list="admin-room-type-suggestions"
@@ -204,32 +194,29 @@ function RoomEditorForm({
               ))}
             </datalist>
             {state.fieldErrors?.roomType?.[0] ? (
-              <p className="mt-1 text-xs text-rose-700">
+              <p className="mt-1 text-xs text-rose-300">
                 {state.fieldErrors.roomType[0]}
               </p>
             ) : null}
           </div>
 
           <div>
-            <label
-              className="mb-1.5 block text-sm font-medium text-slate-800"
-              htmlFor="room-capacity"
-            >
+            <label className={labelClass} htmlFor="room-capacity">
               Capacity (optional)
             </label>
             <input
-              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+              className={inputClass}
               defaultValue={room?.capacity ?? ""}
               id="room-capacity"
               inputMode="numeric"
-              min={1}
               max={2000}
+              min={1}
               name="capacity"
               placeholder="Leave blank if unverified"
               type="number"
             />
             {state.fieldErrors?.capacity?.[0] ? (
-              <p className="mt-1 text-xs text-rose-700">
+              <p className="mt-1 text-xs text-rose-300">
                 {state.fieldErrors.capacity[0]}
               </p>
             ) : null}
@@ -237,14 +224,11 @@ function RoomEditorForm({
         </div>
 
         <div>
-          <label
-            className="mb-1.5 block text-sm font-medium text-slate-800"
-            htmlFor="room-facilities"
-          >
+          <label className={labelClass} htmlFor="room-facilities">
             Facilities (comma-separated, optional)
           </label>
           <textarea
-            className="min-h-20 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+            className="min-h-20 w-full rounded-xl border border-white/15 bg-[#100d19] px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/40"
             defaultValue={room?.facilities.join(", ") ?? ""}
             id="room-facilities"
             name="facilities"
@@ -252,15 +236,15 @@ function RoomEditorForm({
             rows={2}
           />
           {state.fieldErrors?.facilities?.[0] ? (
-            <p className="mt-1 text-xs text-rose-700">
+            <p className="mt-1 text-xs text-rose-300">
               {state.fieldErrors.facilities[0]}
             </p>
           ) : null}
         </div>
 
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-medium text-slate-200">
           <input
-            className="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-500"
+            className="h-4 w-4 rounded border-white/30 bg-[#100d19] accent-violet-500"
             defaultChecked={room ? room.is_bookable : true}
             name="isBookable"
             type="checkbox"
@@ -270,7 +254,7 @@ function RoomEditorForm({
         </label>
 
         <button
-          className="min-h-12 w-full rounded-lg bg-sky-700 px-4 text-base font-semibold text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="fin-btn-primary min-h-12 w-full rounded-xl px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
           disabled={pending}
           type="submit"
         >
@@ -283,11 +267,14 @@ function RoomEditorForm({
               : "Save room changes"}
         </button>
 
-        <p className="text-xs leading-5 text-slate-500">
+        <p className="text-xs leading-5 text-slate-400">
           Rooms are kept in the directory to preserve booking and timetable
           history. To take a room out of service, disable booking above or block
           it in{" "}
-          <Link className="font-medium text-sky-800 underline" href="/admin/bookings">
+          <Link
+            className="font-medium text-violet-300 underline underline-offset-2 hover:text-white"
+            href="/admin/bookings"
+          >
             5.3 Bookings &amp; Blocks
           </Link>
           .
@@ -378,22 +365,20 @@ export function AdminRoomsManager({ rooms, floors }: AdminRoomsManagerProps) {
         />
       </div>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-950">
-              Directory rooms ({filteredRooms.length} of {rooms.length})
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Select a room to edit its details or booking eligibility.
-            </p>
-          </div>
+      <section className="rounded-3xl border border-white/10 bg-[#151221]/95 p-6 shadow-xl lg:col-span-7">
+        <div>
+          <h2 className="text-xl font-semibold text-white">
+            Directory rooms ({filteredRooms.length} of {rooms.length})
+          </h2>
+          <p className="mt-1 text-sm text-slate-300">
+            Select a room to edit its details or booking eligibility.
+          </p>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <input
             aria-label="Filter rooms"
-            className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+            className={inputClass}
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Search code, name, type..."
             type="search"
@@ -401,7 +386,7 @@ export function AdminRoomsManager({ rooms, floors }: AdminRoomsManagerProps) {
           />
           <select
             aria-label="Filter by block"
-            className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+            className={inputClass}
             onChange={(event) => setBlockFilter(event.target.value)}
             value={blockFilter}
           >
@@ -414,7 +399,7 @@ export function AdminRoomsManager({ rooms, floors }: AdminRoomsManagerProps) {
           </select>
           <select
             aria-label="Filter by booking status"
-            className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-200"
+            className={inputClass}
             onChange={(event) =>
               setStatusFilter(
                 event.target.value as
@@ -434,11 +419,11 @@ export function AdminRoomsManager({ rooms, floors }: AdminRoomsManagerProps) {
         </div>
 
         {filteredRooms.length === 0 ? (
-          <p className="mt-5 rounded-lg bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">
+          <p className="mt-5 rounded-2xl border border-white/10 bg-white/5 px-4 py-6 text-center text-sm text-slate-300">
             No rooms match the current filter.
           </p>
         ) : (
-          <ul className="mt-5 divide-y divide-slate-200 border-t border-slate-200">
+          <ul className="mt-5 divide-y divide-white/10 border-t border-white/10">
             {filteredRooms.map((room) => {
               const isSelected = selectedRoom?.id === room.id;
 
@@ -446,7 +431,7 @@ export function AdminRoomsManager({ rooms, floors }: AdminRoomsManagerProps) {
                 <li
                   className={
                     isSelected
-                      ? "-mx-3 rounded-xl bg-sky-50/70 px-3 py-4"
+                      ? "-mx-3 rounded-2xl bg-violet-500/15 px-3 py-4"
                       : "py-4"
                   }
                   key={room.id}
@@ -454,33 +439,33 @@ export function AdminRoomsManager({ rooms, floors }: AdminRoomsManagerProps) {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-bold text-slate-950">
+                        <span className="text-base font-bold text-white">
                           {room.code}
                         </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                        <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-slate-200">
                           {room.room_type}
                         </span>
                         {room.is_blocked ? (
-                          <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+                          <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-semibold text-rose-200">
                             Blocked
                           </span>
                         ) : room.is_bookable ? (
-                          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                          <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
                             Bookable
                           </span>
                         ) : (
-                          <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                          <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-slate-400">
                             Not bookable
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-sm font-medium text-slate-900">
+                      <p className="mt-1 text-sm font-medium text-slate-200">
                         {room.name_ms ?? room.name ?? "Unnamed"}
                       </p>
                       {room.name_en ? (
-                        <p className="text-xs text-slate-600">{room.name_en}</p>
+                        <p className="text-xs text-slate-400">{room.name_en}</p>
                       ) : null}
-                      <p className="mt-1.5 text-xs text-slate-500">
+                      <p className="mt-1.5 text-xs text-slate-400">
                         {room.block} · {room.floor?.name ?? "Floor unavailable"}{" "}
                         · Capacity: {room.capacity ?? "Not provided"}
                         {room.facilities.length > 0
@@ -491,7 +476,7 @@ export function AdminRoomsManager({ rooms, floors }: AdminRoomsManagerProps) {
 
                     <div className="flex shrink-0 items-center gap-2">
                       <Link
-                        className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                        className="inline-flex min-h-10 items-center rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-semibold text-slate-200 hover:bg-white/10"
                         href={`/rooms/${encodeURIComponent(room.code)}`}
                       >
                         View
@@ -499,8 +484,8 @@ export function AdminRoomsManager({ rooms, floors }: AdminRoomsManagerProps) {
                       <button
                         className={
                           isSelected
-                            ? "min-h-11 rounded-lg bg-sky-700 px-3 text-xs font-semibold text-white"
-                            : "min-h-11 rounded-lg border border-sky-300 bg-sky-50 px-3 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+                            ? "fin-btn-primary min-h-10 rounded-xl px-3.5 text-xs font-semibold text-white"
+                            : "min-h-10 rounded-xl border border-violet-400/35 bg-violet-500/15 px-3.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/25"
                         }
                         onClick={() => setSelectedRoomId(room.id)}
                         type="button"
