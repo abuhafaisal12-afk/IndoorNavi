@@ -17,49 +17,30 @@ export default async function BookingHistoryPage() {
   const todayDate = getCampusDateString();
 
   return (
-    <main className="mx-auto min-h-dvh max-w-3xl px-5 py-8 sm:py-12">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4 text-sm">
-          <Link className="font-semibold text-sky-800 underline" href="/">
-            FIN
-          </Link>
-          <Link
-            className="font-semibold text-sky-800 underline"
-            href="/bookings"
-          >
-            Book a room
-          </Link>
-          <Link
-            className="font-semibold text-sky-800 underline"
-            href="/account"
-          >
-            Account
-          </Link>
+        <div>
+          <p className="text-xs font-semibold tracking-[0.16em] text-violet-300 uppercase">
+            4.4 Booking History
+          </p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">
+            My bookings
+          </h1>
+          <p className="mt-1 text-sm text-slate-300">
+            Review upcoming reservations, past bookings, or cancel slots you no
+            longer need.
+          </p>
         </div>
+
         <Link
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-sky-700 px-4 text-sm font-semibold text-white hover:bg-sky-800"
+          className="fin-btn-primary inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-semibold text-white"
           href="/bookings"
         >
-          New booking
+          + New booking
         </Link>
       </header>
 
-      <div className="mt-6">
-        <p className="text-sm font-semibold uppercase tracking-widest text-sky-700">
-          4.4 Booking History
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-          Your bookings
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Review upcoming reservations or cancel confirmed bookings you no
-          longer need.
-        </p>
-      </div>
-
-      <div className="mt-8">
-        <BookingList bookings={bookingsResult.data} todayDate={todayDate} />
-      </div>
-    </main>
+      <BookingList bookings={bookingsResult.data} todayDate={todayDate} />
+    </div>
   );
 }

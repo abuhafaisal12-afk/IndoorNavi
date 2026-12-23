@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
-import { requireUser } from "@/lib/auth/session";
+import { AppSidebarShell } from "@/components/shell/AppSidebarShell";
+import { getOptionalShellUser, requireUser } from "@/lib/auth/session";
 
 export default async function BookingsLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   await requireUser("/bookings");
-  return children;
+  const user = await getOptionalShellUser();
+
+  return <AppSidebarShell user={user}>{children}</AppSidebarShell>;
 }
